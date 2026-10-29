@@ -1,6 +1,6 @@
 # Implementation status and handoff
 
-Last updated: 2026-10-25. Branch `main`, tracking the private remote `origin` (github.com/AdebanjiAdelowo/multimodal-visual-rag). Last verified remote commit: `fd4b32f` (2026-10-22). See the latest dated entries below and SESSION_HANDOFF.md; older entries describe historical states.
+Last updated: 2026-10-29. Branch `main`, tracking the private remote `origin` (github.com/AdebanjiAdelowo/multimodal-visual-rag). Last verified push: `20a9c1f` (2026-10-27), CI run `40517998996` passed. See the latest dated entries below and SESSION_HANDOFF.md; older entries describe historical states.
 
 Start with [SESSION_HANDOFF.md](SESSION_HANDOFF.md) and [COLAB_HANDOFF.md](COLAB_HANDOFF.md) for current GPU work. [KAGGLE_HANDOFF.md](KAGGLE_HANDOFF.md) records the earlier Kaggle attempts. Per-experiment commands are in [experiments.md](experiments.md); measured numbers are in [../results/SUMMARY.md](../results/SUMMARY.md), generated from result JSON files.
 
@@ -121,3 +121,12 @@ is not uniformly better than SmolVLM. Summary regenerated; paired comparison and
 import audit saved in results/analysis/. 58 offline tests and Ruff pass.
 The full-run reserved VRAM peak was 14.28 GiB, exceeding the memory-check peak;
 one allocator warning was logged, with all records completed.
+
+Diagnostic audit completed (2026-10-29): 27 saved responses reviewed (24 targeted
+questions plus three parser follow-ups), with eight decisive source images inspected.
+See QWEN3VL_2B_FAILURE_AUDIT.md and results/analysis/qwen3vl_2b_failure_audit.json.
+Findings include four responses whose content after citations is dropped by parsing,
+residual answer evidence after annotated-gold removal, and low-NLI supported answers.
+No parser or metric changes, GPU runs or rescoring were performed. Next: define
+parser/refusal semantics with regression tests and plan a versioned re-evaluation;
+ColQwen2 remains the next GPU candidate. Do not rerun completed generation.

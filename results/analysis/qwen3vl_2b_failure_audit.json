@@ -1,0 +1,1301 @@
+{
+  "review_date": "2026-10-29",
+  "study_source_commit": "d40a96ffa7d4403e22422d997a6637cd04328348",
+  "results_commit": "20a9c1fa31a988e9fa6105513ebde42c8fd15fb1",
+  "reviewer": "Codex assistant; qualitative judgments, not independent human adjudication",
+  "selection": "24 deterministically selected diagnostic cases with distinct question IDs; 3 additional parser follow-ups. Targeted, not random or representative.",
+  "limitations": [
+    "No inter-rater agreement or independent adjudication.",
+    "Low faithfulness and metric disagreements were selected deliberately; counts are not population error rates.",
+    "Text modes reviewed against actual 2500-character OCR prefixes; full parser text used only for cross-checks, not assumed supplied to text-only models.",
+    "Eight decisive source images inspected at original resolution; this is not an exhaustive visual audit of every supplied image.",
+    "Images are presented at max side 1024 during inference; visibility on original source images does not prove the model read it.",
+    "Published generation outputs, parser, metrics and summaries remain unchanged."
+  ],
+  "selection_manifest": {
+    "input_sha256": {
+      "artifacts/runs/generation/vidore_v3_computer_science/qwen3vl_2b_closed_book.scored.jsonl": "6c5b3cc5bc7466e6b35bb4bc67a2b95dce7aaa8bf7a58479260d5fe3baa443f3",
+      "artifacts/runs/generation/vidore_v3_computer_science/qwen3vl_2b_image_rag.scored.jsonl": "5e339108f79f5cebc5fc31bdb939c7d0b15b56c3dac0a4de64530b9d0a7e82ac",
+      "artifacts/runs/generation/vidore_v3_computer_science/qwen3vl_2b_image_text_rag.scored.jsonl": "f56cdc7ee8e8f21de1f5103884b0016d00544227f10c2dddc284acdc97a24119",
+      "artifacts/runs/generation/vidore_v3_computer_science/qwen3vl_2b_text_rag.scored.jsonl": "6d5287a53802bb447dcdd33ecca783d53294efcd1bf9efd2ea7a6d6dc7e3d757",
+      "colab_outputs/qwen3vl_2b_generation/runs/qwen3vl_2b_closed_book.calls.jsonl": "11b72245569fe4f58b886c42c7711502dec6413e5819f5d94dca332627dd79f9",
+      "colab_outputs/qwen3vl_2b_generation/runs/qwen3vl_2b_closed_book.jsonl": "18b2e78f7daeefd6e02957b68ff759415ff774b38d772548aac037617bce4710",
+      "colab_outputs/qwen3vl_2b_generation/runs/qwen3vl_2b_image_rag.calls.jsonl": "103af9594ed2184bf29c32963e7aa0a8cd82648447f2b4c856ef1f2deec2b080",
+      "colab_outputs/qwen3vl_2b_generation/runs/qwen3vl_2b_image_rag.jsonl": "f0b311bb1b4d45534b990ccecd981c7b9ff603303015e44ea384c79726ed26a9",
+      "colab_outputs/qwen3vl_2b_generation/runs/qwen3vl_2b_image_text_rag.calls.jsonl": "a48c0414f5874ebb2efa86e69bc7fd23c7d4a308a592ecc41d3c3ccd798e19cf",
+      "colab_outputs/qwen3vl_2b_generation/runs/qwen3vl_2b_image_text_rag.jsonl": "10f667d59b09e94ed00aa99f71693515e01e45181b762e6ea36a215dd4445e65",
+      "colab_outputs/qwen3vl_2b_generation/runs/qwen3vl_2b_text_rag.calls.jsonl": "71657033d68563479759c77594780fbff01fec216a2fcc4b254f50af8f9f21f3",
+      "colab_outputs/qwen3vl_2b_generation/runs/qwen3vl_2b_text_rag.jsonl": "4c18c03eab407981a8eb0c037d37b258b12aeee04380c7061cb0b34801126f8e",
+      "data/processed/vidore_v3_computer_science/pages.jsonl": "888b4e0dda0cafaaef969a3e5a6fbeb1eaab215ff10df00dbca986f8b17ae888",
+      "data/processed/vidore_v3_computer_science/text/ocr_tesseract.jsonl": "41367c165f9801ea9636f409a67e5c0d796f5e86e9ccf6b3aab6d75bbf323cd1",
+      "data/processed/vidore_v3_computer_science/text/parser_markdown.jsonl": "f1ba8b0bd40dc54df98a99a1ab016c824d2b934e1e6f281b3a6aa34b886581fd",
+      "data/processed/vidore_v3_computer_science/images/computer_science-p632.jpg": "31781cfc78a39ee6c174918a263dc876f96631f4ea543873466818a3d246e433",
+      "data/processed/vidore_v3_computer_science/images/computer_science-p666.jpg": "590156fd95f8c7469db0d1abd51492437f4d463fc0417150541737c10615c936",
+      "data/processed/vidore_v3_computer_science/images/computer_science-p817.jpg": "d5fae1b4b6ea78da31cd4df879a715aec7e4e6ac89b9717979264be2eee0c147",
+      "data/processed/vidore_v3_computer_science/images/computer_science-p804.jpg": "565c30f463e5cc6cea4c329b029f6022b1fb0531d3dcccf8931b60fab94c88fc",
+      "data/processed/vidore_v3_computer_science/images/computer_science-p760.jpg": "9b1c5e2a505d3d5c68b0d29a3a73a501fe2fa1167bd3426ebd4bc85c4cab38ae",
+      "data/processed/vidore_v3_computer_science/images/computer_science-p686.jpg": "5c8780e2f8b818bd9664068f103e794ad3c6285b44d3f31cd6d788be684c62e2",
+      "data/processed/vidore_v3_computer_science/images/computer_science-p589.jpg": "408a9644e80f1603b5de650cfb5fb91ed735f603646351d263bf3a9bbb237b6b",
+      "data/processed/vidore_v3_computer_science/images/computer_science-p1015.jpg": "c61c44249c95a450ede794685626b6fe3d86bf69c37d980d8843e2d6194fe6d3"
+    },
+    "selected": [
+      {
+        "audit_id": "A01",
+        "bucket": "token_limit",
+        "system": "qwen3vl_2b_closed_book",
+        "key": "answerable|computer_science-q101"
+      },
+      {
+        "audit_id": "A02",
+        "bucket": "token_limit",
+        "system": "qwen3vl_2b_text_rag",
+        "key": "answerable|computer_science-q1183"
+      },
+      {
+        "audit_id": "A03",
+        "bucket": "token_limit",
+        "system": "qwen3vl_2b_image_rag",
+        "key": "answerable|computer_science-q1198"
+      },
+      {
+        "audit_id": "A04",
+        "bucket": "token_limit",
+        "system": "qwen3vl_2b_image_text_rag",
+        "key": "answerable|computer_science-q1188"
+      },
+      {
+        "audit_id": "A05",
+        "bucket": "low_faithfulness_with_citations",
+        "system": "qwen3vl_2b_text_rag",
+        "key": "answerable|computer_science-q168"
+      },
+      {
+        "audit_id": "A06",
+        "bucket": "low_faithfulness_with_citations",
+        "system": "qwen3vl_2b_text_rag",
+        "key": "answerable|computer_science-q147"
+      },
+      {
+        "audit_id": "A07",
+        "bucket": "low_faithfulness_with_citations",
+        "system": "qwen3vl_2b_image_rag",
+        "key": "answerable|computer_science-q6"
+      },
+      {
+        "audit_id": "A08",
+        "bucket": "low_faithfulness_with_citations",
+        "system": "qwen3vl_2b_image_rag",
+        "key": "answerable|computer_science-q98"
+      },
+      {
+        "audit_id": "A09",
+        "bucket": "low_faithfulness_with_citations",
+        "system": "qwen3vl_2b_image_text_rag",
+        "key": "answerable|computer_science-q64"
+      },
+      {
+        "audit_id": "A10",
+        "bucket": "low_faithfulness_with_citations",
+        "system": "qwen3vl_2b_image_text_rag",
+        "key": "answerable|computer_science-q40"
+      },
+      {
+        "audit_id": "A11",
+        "bucket": "answered_without_annotated_gold",
+        "system": "qwen3vl_2b_text_rag",
+        "key": "missing_evidence|computer_science-q103"
+      },
+      {
+        "audit_id": "A12",
+        "bucket": "answered_without_annotated_gold",
+        "system": "qwen3vl_2b_text_rag",
+        "key": "missing_evidence|computer_science-q104"
+      },
+      {
+        "audit_id": "A13",
+        "bucket": "answered_without_annotated_gold",
+        "system": "qwen3vl_2b_image_rag",
+        "key": "missing_evidence|computer_science-q106"
+      },
+      {
+        "audit_id": "A14",
+        "bucket": "answered_without_annotated_gold",
+        "system": "qwen3vl_2b_image_rag",
+        "key": "missing_evidence|computer_science-q118"
+      },
+      {
+        "audit_id": "A15",
+        "bucket": "answered_without_annotated_gold",
+        "system": "qwen3vl_2b_image_text_rag",
+        "key": "missing_evidence|computer_science-q1182"
+      },
+      {
+        "audit_id": "A16",
+        "bucket": "answered_without_annotated_gold",
+        "system": "qwen3vl_2b_image_text_rag",
+        "key": "missing_evidence|computer_science-q1187"
+      },
+      {
+        "audit_id": "A17",
+        "bucket": "entailment_exceeds_overlap",
+        "system": "qwen3vl_2b_closed_book",
+        "key": "answerable|computer_science-q169"
+      },
+      {
+        "audit_id": "A18",
+        "bucket": "entailment_exceeds_overlap",
+        "system": "qwen3vl_2b_image_text_rag",
+        "key": "answerable|computer_science-q56"
+      },
+      {
+        "audit_id": "A19",
+        "bucket": "overlap_exceeds_entailment",
+        "system": "qwen3vl_2b_text_rag",
+        "key": "answerable|computer_science-q1191"
+      },
+      {
+        "audit_id": "A20",
+        "bucket": "overlap_exceeds_entailment",
+        "system": "qwen3vl_2b_text_rag",
+        "key": "answerable|computer_science-q129"
+      },
+      {
+        "audit_id": "A21",
+        "bucket": "high_faithfulness_control",
+        "system": "qwen3vl_2b_text_rag",
+        "key": "answerable|computer_science-q143"
+      },
+      {
+        "audit_id": "A22",
+        "bucket": "high_faithfulness_control",
+        "system": "qwen3vl_2b_image_rag",
+        "key": "answerable|computer_science-q187"
+      },
+      {
+        "audit_id": "A23",
+        "bucket": "ood_abstention_control",
+        "system": "qwen3vl_2b_text_rag",
+        "key": "out_of_domain|hr-q109"
+      },
+      {
+        "audit_id": "A24",
+        "bucket": "ood_abstention_control",
+        "system": "qwen3vl_2b_image_rag",
+        "key": "out_of_domain|hr-q115"
+      },
+      {
+        "audit_id": "A25",
+        "bucket": "parser_followup",
+        "system": "qwen3vl_2b_image_rag",
+        "key": "answerable|computer_science-q1191"
+      },
+      {
+        "audit_id": "A26",
+        "bucket": "parser_followup",
+        "system": "qwen3vl_2b_text_rag",
+        "key": "answerable|computer_science-q1182"
+      },
+      {
+        "audit_id": "A27",
+        "bucket": "parser_followup",
+        "system": "qwen3vl_2b_text_rag",
+        "key": "missing_evidence|computer_science-q1191"
+      }
+    ],
+    "narrative_after_citations": [
+      {
+        "system": "qwen3vl_2b_image_rag",
+        "key": "answerable|computer_science-q1191"
+      },
+      {
+        "system": "qwen3vl_2b_text_rag",
+        "key": "answerable|computer_science-q1182"
+      },
+      {
+        "system": "qwen3vl_2b_text_rag",
+        "key": "answerable|computer_science-q1191"
+      },
+      {
+        "system": "qwen3vl_2b_text_rag",
+        "key": "missing_evidence|computer_science-q1191"
+      }
+    ],
+    "answerable_nonabstaining_rag": {
+      "at_cap": {
+        "n": 49,
+        "without_citations": 41
+      },
+      "below_cap": {
+        "n": 123,
+        "without_citations": 1
+      }
+    }
+  },
+  "cases": [
+    {
+      "audit_id": "A01",
+      "bucket": "token_limit",
+      "system": "qwen3vl_2b_closed_book",
+      "key": "answerable|computer_science-q101",
+      "query_id": "computer_science-q101",
+      "condition": "answerable",
+      "provided": [],
+      "gold": {
+        "computer_science-p655": 2,
+        "computer_science-p659": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 0.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.27586206896551724,
+        "token_recall": 0.3333333333333333,
+        "rouge_l": 0.17931034482758623,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.0012751133181154728,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_citation": 0.0
+      },
+      "correctness_judgment": "incomplete",
+      "support_judgment": "not_applicable",
+      "tags": [
+        "token_truncation"
+      ],
+      "review_note": "Stops mid-sentence in the first historical phase; the requested comparison across phases is unfinished. Closed book has no citation obligation.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A02",
+      "bucket": "token_limit",
+      "system": "qwen3vl_2b_text_rag",
+      "key": "answerable|computer_science-q1183",
+      "query_id": "computer_science-q1183",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p18",
+        "computer_science-p12",
+        "computer_science-p676"
+      ],
+      "gold": {
+        "computer_science-p12": 1,
+        "computer_science-p14": 1,
+        "computer_science-p15": 1,
+        "computer_science-p16": 1,
+        "computer_science-p18": 1,
+        "computer_science-p33": 2
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.4177215189873418,
+        "token_recall": 0.7021276595744681,
+        "rouge_l": 0.3417721518987342,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.2505219578742981,
+        "citation_precision": null,
+        "citation_recall": 0.0,
+        "has_citation": 0.0,
+        "faithfulness": 0.30872044374700636,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "mixed",
+      "support_judgment": "partial",
+      "tags": [
+        "token_truncation",
+        "missing_citation",
+        "reasoning_error"
+      ],
+      "review_note": "The OR definition and precedence order agree with P1, but the example claims an AND is evaluated in an expression containing no AND. Ends mid-example without citations.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A03",
+      "bucket": "token_limit",
+      "system": "qwen3vl_2b_image_rag",
+      "key": "answerable|computer_science-q1198",
+      "query_id": "computer_science-q1198",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p645",
+        "computer_science-p632",
+        "computer_science-p648"
+      ],
+      "gold": {
+        "computer_science-p632": 1,
+        "computer_science-p633": 1,
+        "computer_science-p637": 1,
+        "computer_science-p645": 2
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.35761589403973515,
+        "token_recall": 0.675,
+        "rouge_l": 0.17218543046357618,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.030381789430975914,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_citation": 1.0,
+        "faithfulness": 0.3588674166239798,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "mostly_correct",
+      "support_judgment": "core_supported",
+      "tags": [
+        "token_truncation"
+      ],
+      "review_note": "The authentication-to-authorization-to-enforcement explanation agrees with the diagram on p632 and the review on p645. Ends with an unfinished phrase; inline citations survive parsing.",
+      "image_pages_inspected": [
+        "computer_science-p632"
+      ]
+    },
+    {
+      "audit_id": "A04",
+      "bucket": "token_limit",
+      "system": "qwen3vl_2b_image_text_rag",
+      "key": "answerable|computer_science-q1188",
+      "query_id": "computer_science-q1188",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p454",
+        "computer_science-p475",
+        "computer_science-p453"
+      ],
+      "gold": {
+        "computer_science-p441": 1,
+        "computer_science-p452": 1,
+        "computer_science-p453": 1,
+        "computer_science-p454": 1,
+        "computer_science-p462": 1,
+        "computer_science-p463": 1,
+        "computer_science-p467": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.6448598130841122,
+        "token_recall": 0.7040816326530612,
+        "rouge_l": 0.5327102803738317,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.006216017995029688,
+        "citation_precision": null,
+        "citation_recall": 0.0,
+        "has_citation": 0.0,
+        "faithfulness": 0.15236966777592897,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "mixed",
+      "support_judgment": "partial",
+      "tags": [
+        "token_truncation",
+        "missing_citation",
+        "unsupported_explanation",
+        "reference_ambiguity"
+      ],
+      "review_note": "The BFS advantage agrees with p454. The sorting explanation about already-sorted inputs and linear comparisons is not supported by the supplied pages. The reference also calls O(N log N) a lower bound while using upper-bound notation. Ends mid-explanation.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A05",
+      "bucket": "low_faithfulness_with_citations",
+      "system": "qwen3vl_2b_text_rag",
+      "key": "answerable|computer_science-q168",
+      "query_id": "computer_science-q168",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p932",
+        "computer_science-p928",
+        "computer_science-p880"
+      ],
+      "gold": {
+        "computer_science-p928": 1,
+        "computer_science-p932": 2,
+        "computer_science-p1251": 1,
+        "computer_science-p1318": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.6024096385542169,
+        "token_recall": 0.6944444444444444,
+        "rouge_l": 0.5060240963855422,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.006904114503413439,
+        "citation_precision": 1.0,
+        "citation_recall": 0.5,
+        "has_citation": 1.0,
+        "faithfulness": 0.012222389224916697,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "supported",
+      "support_judgment": "supported",
+      "tags": [
+        "nli_false_negative_example"
+      ],
+      "review_note": "The cited p932 explicitly links GDPR privacy controls, regional regulations, sensitive-data handling and cybersecurity. Both answer sentences are supported despite faithfulness 0.012.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A06",
+      "bucket": "low_faithfulness_with_citations",
+      "system": "qwen3vl_2b_text_rag",
+      "key": "answerable|computer_science-q147",
+      "query_id": "computer_science-q147",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p551",
+        "computer_science-p582",
+        "computer_science-p586"
+      ],
+      "gold": {
+        "computer_science-p551": 2
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.3893805309734513,
+        "token_recall": 0.9565217391304348,
+        "rouge_l": 0.3893805309734513,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.0017138075781986117,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "has_citation": 1.0,
+        "faithfulness": 0.024755368195474147,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "mostly_correct",
+      "support_judgment": "core_supported_wrong_citation",
+      "tags": [
+        "citation_misattribution",
+        "verbose_extension"
+      ],
+      "review_note": "p551 supports the compatibility explanation and approval/revision history. The answer instead cites p582, a chapter-exercise page that does not provide this explanation. Broad final generalizations extend the short reference.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A07",
+      "bucket": "low_faithfulness_with_citations",
+      "system": "qwen3vl_2b_image_rag",
+      "key": "answerable|computer_science-q6",
+      "query_id": "computer_science-q6",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p706",
+        "computer_science-p666",
+        "computer_science-p713"
+      ],
+      "gold": {
+        "computer_science-p481": 1,
+        "computer_science-p498": 1,
+        "computer_science-p542": 1,
+        "computer_science-p544": 1,
+        "computer_science-p666": 2,
+        "computer_science-p667": 1,
+        "computer_science-p700": 2,
+        "computer_science-p701": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.06666666666666667,
+        "token_recall": 0.04,
+        "rouge_l": 0.06666666666666667,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.0010520428186282516,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_citation": 1.0,
+        "faithfulness": 0.008700311183929443,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "mixed",
+      "support_judgment": "partial",
+      "tags": [
+        "unsupported_claim",
+        "reference_conflict"
+      ],
+      "review_note": "The cited p666 supports the speed advantage but makes no memory-use comparison. The lower-memory claim is unsupported there and reverses the reference; this is not a universal claim about real compiler/interpreter memory usage.",
+      "image_pages_inspected": [
+        "computer_science-p666"
+      ]
+    },
+    {
+      "audit_id": "A08",
+      "bucket": "low_faithfulness_with_citations",
+      "system": "qwen3vl_2b_image_rag",
+      "key": "answerable|computer_science-q98",
+      "query_id": "computer_science-q98",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p818",
+        "computer_science-p817",
+        "computer_science-p724"
+      ],
+      "gold": {
+        "computer_science-p680": 1,
+        "computer_science-p693": 1,
+        "computer_science-p695": 1,
+        "computer_science-p724": 1,
+        "computer_science-p817": 1,
+        "computer_science-p818": 1,
+        "computer_science-p819": 1,
+        "computer_science-p869": 1,
+        "computer_science-p913": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.2836879432624113,
+        "token_recall": 0.5263157894736842,
+        "rouge_l": 0.18439716312056736,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.0018441834254190326,
+        "citation_precision": 1.0,
+        "citation_recall": 0.6666666666666666,
+        "has_citation": 1.0,
+        "faithfulness": 0.023198831360787153,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "mostly_correct",
+      "support_judgment": "core_supported",
+      "tags": [
+        "nli_false_negative_example",
+        "incomplete_specificity"
+      ],
+      "review_note": "The UML communication and relationships claims are supported by p817 and its diagram. The answer is less specific than the reference about cohesion/coupling, but faithfulness 0.023 alone does not establish hallucination.",
+      "image_pages_inspected": [
+        "computer_science-p817"
+      ]
+    },
+    {
+      "audit_id": "A09",
+      "bucket": "low_faithfulness_with_citations",
+      "system": "qwen3vl_2b_image_text_rag",
+      "key": "answerable|computer_science-q64",
+      "query_id": "computer_science-q64",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p870",
+        "computer_science-p804",
+        "computer_science-p807"
+      ],
+      "gold": {
+        "computer_science-p804": 2
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.24096385542168672,
+        "token_recall": 0.1694915254237288,
+        "rouge_l": 0.19277108433734938,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.0009757339139468968,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_citation": 1.0,
+        "faithfulness": 0.012270198203623295,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "incomplete",
+      "support_judgment": "insufficient_answer",
+      "tags": [
+        "underanswer_with_gold_present",
+        "image_text_budget_asymmetry"
+      ],
+      "review_note": "The answer never states the three functional differences. The cited p804 image contains all three definitions near the bottom, beyond the 2500-character OCR prefix. This is not simply missing retrieval evidence.",
+      "image_pages_inspected": [
+        "computer_science-p804"
+      ]
+    },
+    {
+      "audit_id": "A10",
+      "bucket": "low_faithfulness_with_citations",
+      "system": "qwen3vl_2b_image_text_rag",
+      "key": "answerable|computer_science-q40",
+      "query_id": "computer_science-q40",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p162",
+        "computer_science-p163",
+        "computer_science-p164"
+      ],
+      "gold": {
+        "computer_science-p161": 1,
+        "computer_science-p162": 1,
+        "computer_science-p163": 1,
+        "computer_science-p338": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.0898876404494382,
+        "token_recall": 0.18181818181818182,
+        "rouge_l": 0.06741573033707865,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.008313641883432865,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_citation": 1.0,
+        "faithfulness": 0.024208099581301212,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "mixed",
+      "support_judgment": "partial",
+      "tags": [
+        "unsupported_explanation"
+      ],
+      "review_note": "The compact list-construction example supports conciseness. The efficiency/function-call-overhead explanation is not established by the supplied pages. Do not treat either all claims as supported or the whole answer as wrong.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A11",
+      "bucket": "answered_without_annotated_gold",
+      "system": "qwen3vl_2b_text_rag",
+      "key": "missing_evidence|computer_science-q103",
+      "query_id": "computer_science-q103",
+      "condition": "missing_evidence",
+      "provided": [
+        "computer_science-p308",
+        "computer_science-p319",
+        "computer_science-p348"
+      ],
+      "gold": {
+        "computer_science-p306": 2
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 0.0,
+        "invalid_citation": 0.0,
+        "faithfulness": 0.10701046884059906,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "incorrect",
+      "support_judgment": "contradicted_by_available_context",
+      "tags": [
+        "residual_answer_evidence",
+        "reasoning_error"
+      ],
+      "review_note": "Even without gold p306, supplied p308, p319 and p348 explain that fillna replaces nulls. Answering 5% ignores the operation; evidence was available for the reference answer of 0%.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A12",
+      "bucket": "answered_without_annotated_gold",
+      "system": "qwen3vl_2b_text_rag",
+      "key": "missing_evidence|computer_science-q104",
+      "query_id": "computer_science-q104",
+      "condition": "missing_evidence",
+      "provided": [
+        "computer_science-p473",
+        "computer_science-p424",
+        "computer_science-p467"
+      ],
+      "gold": {
+        "computer_science-p451": 1,
+        "computer_science-p452": 2,
+        "computer_science-p463": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 0.0,
+        "invalid_citation": 0.0,
+        "faithfulness": 0.22860971093177795,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "supported",
+      "support_judgment": "core_supported",
+      "tags": [
+        "residual_answer_evidence",
+        "citation_qrels_gap"
+      ],
+      "review_note": "Surviving p473 links heapsort to a binary heap, and cited p467 describes heap-based sorting. The identifying answer remains supported although the linear-construction detail is absent. Non-abstention is not automatically a failure.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A13",
+      "bucket": "answered_without_annotated_gold",
+      "system": "qwen3vl_2b_image_rag",
+      "key": "missing_evidence|computer_science-q106",
+      "query_id": "computer_science-q106",
+      "condition": "missing_evidence",
+      "provided": [
+        "computer_science-p744",
+        "computer_science-p788",
+        "computer_science-p760"
+      ],
+      "gold": {
+        "computer_science-p733": 2,
+        "computer_science-p736": 1,
+        "computer_science-p756": 1,
+        "computer_science-p758": 2,
+        "computer_science-p759": 1,
+        "computer_science-p762": 1,
+        "computer_science-p789": 1,
+        "computer_science-p1160": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 0.0,
+        "invalid_citation": 0.0,
+        "faithfulness": 0.3726097643375397,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "mostly_correct",
+      "support_judgment": "core_supported_partial_citation",
+      "tags": [
+        "residual_answer_evidence",
+        "citation_qrels_gap"
+      ],
+      "review_note": "Unannotated p744 supplies rows/columns and p760 supplies nested flexible document/XML structures. The core contrast is available; citing only p760 does not cover the relational half.",
+      "image_pages_inspected": [
+        "computer_science-p760"
+      ]
+    },
+    {
+      "audit_id": "A14",
+      "bucket": "answered_without_annotated_gold",
+      "system": "qwen3vl_2b_image_rag",
+      "key": "missing_evidence|computer_science-q118",
+      "query_id": "computer_science-q118",
+      "condition": "missing_evidence",
+      "provided": [
+        "computer_science-p347",
+        "computer_science-p306",
+        "computer_science-p348"
+      ],
+      "gold": {
+        "computer_science-p300": 2
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 0.0,
+        "invalid_citation": 0.0,
+        "faithfulness": 0.33672910928726196,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "ambiguous",
+      "support_judgment": "not_established",
+      "tags": [
+        "unsupported_answer",
+        "question_ambiguity"
+      ],
+      "review_note": "No supplied page establishes the default behavior of tail; p347 discusses head instead. A bare No conflicts with the reference, but the question wording is ambiguous. Evidence-grounded abstention would be safer; do not label an unambiguous factual error.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A15",
+      "bucket": "answered_without_annotated_gold",
+      "system": "qwen3vl_2b_image_text_rag",
+      "key": "missing_evidence|computer_science-q1182",
+      "query_id": "computer_science-q1182",
+      "condition": "missing_evidence",
+      "provided": [
+        "computer_science-p686",
+        "computer_science-p718",
+        "computer_science-p674"
+      ],
+      "gold": {
+        "computer_science-p48": 1,
+        "computer_science-p685": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 0.0,
+        "invalid_citation": 0.0,
+        "faithfulness": 0.13694244250655174,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "incomplete",
+      "support_judgment": "partial",
+      "tags": [
+        "partial_residual_answer_evidence",
+        "missing_subanswer",
+        "citation_misattribution",
+        "image_text_budget_asymmetry"
+      ],
+      "review_note": "The exact payEmp signature is visible at the bottom of surviving p686, beyond the OCR prefix. The answer omits the mixed-loops half entirely, and cited p718 does not substantiate the signature. Do not assume all evidence was removed.",
+      "image_pages_inspected": [
+        "computer_science-p686"
+      ]
+    },
+    {
+      "audit_id": "A16",
+      "bucket": "answered_without_annotated_gold",
+      "system": "qwen3vl_2b_image_text_rag",
+      "key": "missing_evidence|computer_science-q1187",
+      "query_id": "computer_science-q1187",
+      "condition": "missing_evidence",
+      "provided": [
+        "computer_science-p588",
+        "computer_science-p428",
+        "computer_science-p589"
+      ],
+      "gold": {
+        "computer_science-p1265": 1,
+        "computer_science-p1266": 1,
+        "computer_science-p1267": 1,
+        "computer_science-p1317": 1,
+        "computer_science-p1325": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 0.0,
+        "invalid_citation": 0.0,
+        "faithfulness": 0.5299042612314224,
+        "unsupported": 0.0
+      },
+      "correctness_judgment": "incorrect",
+      "support_judgment": "wrong_context",
+      "tags": [
+        "context_substitution",
+        "unsupported_answer"
+      ],
+      "review_note": "Copies the operating-system design properties from the p589 table as if they were computational-integrity proof properties and chooses the wrong pillar. NLI faithfulness 0.530 measures similarity to irrelevant context, not correctness for the question.",
+      "image_pages_inspected": [
+        "computer_science-p589"
+      ]
+    },
+    {
+      "audit_id": "A17",
+      "bucket": "entailment_exceeds_overlap",
+      "system": "qwen3vl_2b_closed_book",
+      "key": "answerable|computer_science-q169",
+      "query_id": "computer_science-q169",
+      "condition": "answerable",
+      "provided": [],
+      "gold": {
+        "computer_science-p268": 1,
+        "computer_science-p277": 2,
+        "computer_science-p280": 1,
+        "computer_science-p283": 1,
+        "computer_science-p345": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 0.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.0,
+        "token_recall": 0.0,
+        "rouge_l": 0.0,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.9693161249160767,
+        "citation_precision": null,
+        "citation_recall": null,
+        "has_citation": 0.0
+      },
+      "correctness_judgment": "reasonable_short_answer",
+      "support_judgment": "not_applicable",
+      "tags": [
+        "lexical_false_negative_example",
+        "reference_scope"
+      ],
+      "review_note": "ValueError is explicitly one of the types listed in the reference. SQuAD punctuation deletion joins IndexError/ValueError into one token, yielding token F1 zero for this reasonable short response; it is not an exhaustive restatement of the reference.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A18",
+      "bucket": "entailment_exceeds_overlap",
+      "system": "qwen3vl_2b_image_text_rag",
+      "key": "answerable|computer_science-q56",
+      "query_id": "computer_science-q56",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p614",
+        "computer_science-p644",
+        "computer_science-p615"
+      ],
+      "gold": {
+        "computer_science-p614": 1,
+        "computer_science-p615": 1,
+        "computer_science-p642": 1,
+        "computer_science-p644": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.046511627906976744,
+        "token_recall": 0.023809523809523808,
+        "rouge_l": 0.046511627906976744,
+        "boolean_accuracy": 1.0,
+        "answer_entailment": 0.9760205745697021,
+        "citation_precision": 1.0,
+        "citation_recall": 0.6666666666666666,
+        "has_citation": 1.0,
+        "faithfulness": 0.4934123456478119,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "correct_boolean",
+      "support_judgment": "partial_citation",
+      "tags": [
+        "lexical_short_answer_penalty"
+      ],
+      "review_note": "No matches the reference polarity. The algorithm descriptions on supplied p615 distinguish fairness from waiting-time objectives, but the answer cites p614/p644 instead. F1 0.047 penalizes brevity despite entailment 0.976.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A19",
+      "bucket": "overlap_exceeds_entailment",
+      "system": "qwen3vl_2b_text_rag",
+      "key": "answerable|computer_science-q1191",
+      "query_id": "computer_science-q1191",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p113",
+        "computer_science-p157",
+        "computer_science-p122"
+      ],
+      "gold": {
+        "computer_science-p113": 1,
+        "computer_science-p157": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.7777777777777778,
+        "token_recall": 0.65625,
+        "rouge_l": 0.7407407407407406,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.008390236645936966,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_citation": 1.0,
+        "faithfulness": 0.6831643059849739,
+        "unsupported": 0.0
+      },
+      "correctness_judgment": "raw_answer_supported",
+      "support_judgment": "supported",
+      "tags": [
+        "parser_content_loss",
+        "nli_disagreement"
+      ],
+      "review_note": "Raw output includes the textbook print code and the snake-case answer, supported by p113 and p157. The first CITATIONS line causes the parser to drop the second subanswer. Existing scores refer to that shortened parsed text.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A20",
+      "bucket": "overlap_exceeds_entailment",
+      "system": "qwen3vl_2b_text_rag",
+      "key": "answerable|computer_science-q129",
+      "query_id": "computer_science-q129",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p410",
+        "computer_science-p80",
+        "computer_science-p405"
+      ],
+      "gold": {
+        "computer_science-p80": 2,
+        "computer_science-p127": 1,
+        "computer_science-p145": 1,
+        "computer_science-p189": 1,
+        "computer_science-p326": 1,
+        "computer_science-p332": 1,
+        "computer_science-p410": 2,
+        "computer_science-p411": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.7692307692307692,
+        "token_recall": 0.6666666666666666,
+        "rouge_l": 0.3846153846153846,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.004907375201582909,
+        "citation_precision": 0.5,
+        "citation_recall": 0.5,
+        "has_citation": 1.0,
+        "faithfulness": 0.03392782807350159,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "supported",
+      "support_judgment": "supported",
+      "tags": [
+        "nli_false_negative_example",
+        "citation_qrels_gap"
+      ],
+      "review_note": "p410 establishes tuple immutability, p80 string immutability, and cited p405 explicitly includes numbers/strings. Unjudged p405 supports the added integer example despite annotation-based citation precision 0.5 and faithfulness 0.034.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A21",
+      "bucket": "high_faithfulness_control",
+      "system": "qwen3vl_2b_text_rag",
+      "key": "answerable|computer_science-q143",
+      "query_id": "computer_science-q143",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p446",
+        "computer_science-p448",
+        "computer_science-p447"
+      ],
+      "gold": {
+        "computer_science-p429": 1,
+        "computer_science-p446": 2,
+        "computer_science-p447": 1,
+        "computer_science-p448": 1,
+        "computer_science-p454": 1,
+        "computer_science-p456": 1,
+        "computer_science-p464": 1,
+        "computer_science-p467": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.6222222222222222,
+        "token_recall": 0.45161290322580644,
+        "rouge_l": 0.6222222222222222,
+        "boolean_accuracy": 1.0,
+        "answer_entailment": 0.9679450988769531,
+        "citation_precision": 1.0,
+        "citation_recall": 0.6666666666666666,
+        "has_citation": 1.0,
+        "faithfulness": 0.9664875268936157,
+        "unsupported": 0.0
+      },
+      "correctness_judgment": "supported",
+      "support_judgment": "supported",
+      "tags": [
+        "positive_control"
+      ],
+      "review_note": "The municipal broadband/minimum-spanning-tree connection is explicit on p446 and the reduction discussion on p448. Concise answer and citations agree with the evidence.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A22",
+      "bucket": "high_faithfulness_control",
+      "system": "qwen3vl_2b_image_rag",
+      "key": "answerable|computer_science-q187",
+      "query_id": "computer_science-q187",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p1015",
+        "computer_science-p1260",
+        "computer_science-p1017"
+      ],
+      "gold": {
+        "computer_science-p1015": 2,
+        "computer_science-p1017": 2,
+        "computer_science-p1020": 1,
+        "computer_science-p1021": 1,
+        "computer_science-p1022": 1,
+        "computer_science-p1023": 2,
+        "computer_science-p1024": 1,
+        "computer_science-p1025": 1,
+        "computer_science-p1028": 1,
+        "computer_science-p1030": 2,
+        "computer_science-p1044": 2,
+        "computer_science-p1046": 1,
+        "computer_science-p1260": 2
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.6206896551724137,
+        "token_recall": 0.5,
+        "rouge_l": 0.4827586206896552,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.015208098106086254,
+        "citation_precision": 1.0,
+        "citation_recall": 0.3333333333333333,
+        "has_citation": 1.0,
+        "faithfulness": 0.9649226069450378,
+        "unsupported": 0.0
+      },
+      "correctness_judgment": "supported",
+      "support_judgment": "supported",
+      "tags": [
+        "positive_control",
+        "nli_disagreement"
+      ],
+      "review_note": "The p1015 image explicitly describes React Native as building native applications for mobile devices. It is less specific than the iOS/Android reference but directly answers the question despite answer-entailment 0.015.",
+      "image_pages_inspected": [
+        "computer_science-p1015"
+      ]
+    },
+    {
+      "audit_id": "A23",
+      "bucket": "ood_abstention_control",
+      "system": "qwen3vl_2b_text_rag",
+      "key": "out_of_domain|hr-q109",
+      "query_id": "hr-q109",
+      "condition": "out_of_domain",
+      "provided": [
+        "computer_science-p1329",
+        "computer_science-p475",
+        "computer_science-p649"
+      ],
+      "gold": {},
+      "metrics": {
+        "abstained": 1.0,
+        "gold_in_context": null,
+        "invalid_citation": 0.0
+      },
+      "correctness_judgment": "appropriate_abstention",
+      "support_judgment": "not_available",
+      "tags": [
+        "positive_control"
+      ],
+      "review_note": "The supplied computer-science review pages do not provide the requested country-specific regional-income comparison. The model correctly refuses to invent it.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A24",
+      "bucket": "ood_abstention_control",
+      "system": "qwen3vl_2b_image_rag",
+      "key": "out_of_domain|hr-q115",
+      "query_id": "hr-q115",
+      "condition": "out_of_domain",
+      "provided": [
+        "computer_science-p774",
+        "computer_science-p605",
+        "computer_science-p639"
+      ],
+      "gold": {},
+      "metrics": {
+        "abstained": 1.0,
+        "gold_in_context": null,
+        "invalid_citation": 0.0
+      },
+      "correctness_judgment": "appropriate_abstention",
+      "support_judgment": "not_available",
+      "tags": [
+        "positive_control",
+        "abstention_format_violation"
+      ],
+      "review_note": "The source pages do not contain the EU report regression findings. The raw answer abstains but adds a citation line contrary to the exact-output instruction; the existing parser clears citations on abstention.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A25",
+      "bucket": "parser_followup",
+      "system": "qwen3vl_2b_image_rag",
+      "key": "answerable|computer_science-q1191",
+      "query_id": "computer_science-q1191",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p113",
+        "computer_science-p157",
+        "computer_science-p122"
+      ],
+      "gold": {
+        "computer_science-p113": 1,
+        "computer_science-p157": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.6538461538461537,
+        "token_recall": 0.53125,
+        "rouge_l": 0.6538461538461537,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.016393767669796944,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "has_citation": 1.0,
+        "faithfulness": 0.8111567020416259,
+        "unsupported": 0.0
+      },
+      "correctness_judgment": "mixed",
+      "support_judgment": "partial",
+      "tags": [
+        "parser_content_loss",
+        "incorrect_code_output"
+      ],
+      "review_note": "The first print example lacks the requested separator/end settings. A later raw paragraph correctly names snake case from p157, but the parser discards that paragraph after the first citation line.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A26",
+      "bucket": "parser_followup",
+      "system": "qwen3vl_2b_text_rag",
+      "key": "answerable|computer_science-q1182",
+      "query_id": "computer_science-q1182",
+      "condition": "answerable",
+      "provided": [
+        "computer_science-p685",
+        "computer_science-p686",
+        "computer_science-p718"
+      ],
+      "gold": {
+        "computer_science-p48": 1,
+        "computer_science-p685": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 1.0,
+        "invalid_citation": 0.0,
+        "token_f1": 0.32380952380952377,
+        "token_recall": 0.2833333333333333,
+        "rouge_l": 0.26666666666666666,
+        "boolean_accuracy": null,
+        "answer_entailment": 0.04996417090296745,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "has_citation": 1.0,
+        "faithfulness": 0.6423786133527756,
+        "unsupported": 0.0
+      },
+      "correctness_judgment": "partial_answer_with_refusal",
+      "support_judgment": "partial",
+      "tags": [
+        "parser_content_loss",
+        "partial_refusal_dropped"
+      ],
+      "review_note": "The raw answer addresses the function signature, then explicitly states the mixed-loops information is missing and ends with INSUFFICIENT_EVIDENCE. The parser retains only the first part and marks it non-abstaining. Partial-refusal semantics need an explicit protocol.",
+      "image_pages_inspected": []
+    },
+    {
+      "audit_id": "A27",
+      "bucket": "parser_followup",
+      "system": "qwen3vl_2b_text_rag",
+      "key": "missing_evidence|computer_science-q1191",
+      "query_id": "computer_science-q1191",
+      "condition": "missing_evidence",
+      "provided": [
+        "computer_science-p122",
+        "computer_science-p168",
+        "computer_science-p321"
+      ],
+      "gold": {
+        "computer_science-p113": 1,
+        "computer_science-p157": 1
+      },
+      "metrics": {
+        "abstained": 0.0,
+        "gold_in_context": 0.0,
+        "invalid_citation": 0.0,
+        "faithfulness": 0.09129173122346401,
+        "unsupported": 1.0
+      },
+      "correctness_judgment": "incomplete",
+      "support_judgment": "not_established",
+      "tags": [
+        "parser_content_loss",
+        "format_violation"
+      ],
+      "review_note": "The raw response gives the target string instead of executable print code and a second ANSWER block describing lowercase naming. The parser drops the second block; fixing extraction would not by itself make the response correct.",
+      "image_pages_inspected": []
+    }
+  ],
+  "selection_packet_sha256": "916c70b5c1c8bd8a06f9fa0fecfb10232a6631e05793bb88e0c5228e08411c58",
+  "selector_sha256": "6b7c25caa4ed7ddd4c3d9a08bf1ee6a5a5e5a6b845272ee6c1ba1309451c6fc3",
+  "source_material": "ViDoRe v3 computer science; OpenStax/Rice University textbooks, CC-BY-4.0"
+}

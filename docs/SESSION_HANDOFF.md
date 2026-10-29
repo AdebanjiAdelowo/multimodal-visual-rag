@@ -1,10 +1,21 @@
-# Session handoff (updated 2026-10-25; original checkpoint 2026-10-20)
+# Session handoff (updated 2026-10-29; original checkpoint 2026-10-20)
 
 Read this first, then `docs/COLAB_HANDOFF.md` (full detail on Colab work) and
 `docs/IMPLEMENTATION_STATUS.md` (status by area). Facts marked **verified** were run or
 checked in this session; everything else is labelled as an estimate or a plan.
 
-## Latest update: 2026-10-25
+## Latest update: 2026-10-29
+
+Diagnostic audit completed (2026-10-29): 27 saved responses reviewed (24 targeted
+questions plus three parser follow-ups), with eight decisive source images inspected.
+See QWEN3VL_2B_FAILURE_AUDIT.md and results/analysis/qwen3vl_2b_failure_audit.json.
+Findings include four responses whose content after citations is dropped by parsing,
+residual answer evidence after annotated-gold removal, and low-NLI supported answers.
+No parser or metric changes, GPU runs or rescoring were performed. Next: define
+parser/refusal semantics with regression tests and plan a versioned re-evaluation;
+ColQwen2 remains the next GPU candidate. Do not rerun completed generation.
+
+## Previous update: 2026-10-25
 
 The owner ran the memory check and full Qwen3-VL-2B experiment. Both downloaded
 archives are imported under `colab_outputs/`, with originals retained under
