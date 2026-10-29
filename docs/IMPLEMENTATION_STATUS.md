@@ -130,3 +130,12 @@ residual answer evidence after annotated-gold removal, and low-NLI supported ans
 No parser or metric changes, GPU runs or rescoring were performed. Next: define
 parser/refusal semantics with regression tests and plan a versioned re-evaluation;
 ColQwen2 remains the next GPU candidate. Do not rerun completed generation.
+
+Parser-v2 preparation (2026-10-29): opt-in `interleaved-v2` parser and isolated
+`mmrag.reparse_eval` prepare/score workflow implemented. Regression tests cover
+interleaved content, code literals, explicit/mixed refusals, input tampering and
+output protection. The legacy production parser and published scores remain
+unchanged. Both models' 1,080 saved responses are the re-evaluation input; the
+separate snapshot is `artifacts/re-evaluation/interleaved-v2/`. Model-free lexical
+validation is separate from full NLI scoring, which remains pending. Exact commands,
+refusal semantics and recovery are in PARSER_V2_PROTOCOL.md. No GPU rerun is needed.

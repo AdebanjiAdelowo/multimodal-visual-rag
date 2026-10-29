@@ -6,6 +6,16 @@ checked in this session; everything else is labelled as an estimate or a plan.
 
 ## Latest update: 2026-10-29
 
+Parser-v2 preparation (2026-10-29): opt-in `interleaved-v2` parser and isolated
+`mmrag.reparse_eval` prepare/score workflow implemented. Regression tests cover
+interleaved content, code literals, explicit/mixed refusals, input tampering and
+output protection. The legacy production parser and published scores remain
+unchanged. Both models' 1,080 saved responses are the re-evaluation input; the
+separate snapshot is `artifacts/re-evaluation/interleaved-v2/`. Model-free lexical
+validation is separate from full NLI scoring, which remains pending. Exact commands,
+refusal semantics and recovery are in PARSER_V2_PROTOCOL.md. No GPU rerun is needed.
+
+
 Diagnostic audit completed (2026-10-29): 27 saved responses reviewed (24 targeted
 questions plus three parser follow-ups), with eight decisive source images inspected.
 See QWEN3VL_2B_FAILURE_AUDIT.md and results/analysis/qwen3vl_2b_failure_audit.json.

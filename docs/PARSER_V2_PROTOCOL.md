@@ -1,0 +1,130 @@
+# Parser-v2 protocol and versioned re-evaluation
+
+Defined 2026-10-29, following the diagnostic audit. Protocol ID:
+`interleaved-v2`. This is a post hoc sensitivity analysis. It does not replace the
+published v1 study, prove that a model improved, or adjudicate answer support.
+The production `parse_answer` and existing prompts remain unchanged. The new
+`mmrag.generate.parser_v2.parse_response` is explicitly opt-in.
+
+## Structural rules
+
+1. Recognize case-insensitive `ANSWER:`, `CITATION:` and `CITATIONS:` at the start
+   of a line, outside fenced code. Keep every answer block and subsequent prose;
+   remove only the control headers and citation-only lines. Normalize line endings
+   to LF, retain paragraph separation, and strip outer whitespace.
+2. Read citation-label lists on the header or following lines. Accept `P1`, `[P1]`,
+   `P 1`, commas, semicolons and `and`; deduplicate in first-occurrence order.
+   Merge explicit fields with inline bracketed citations. A terminal same-line
+   citation-list suffix after sentence punctuation is accepted and flagged.
+   Map labels only to the supplied page order; unknown labels remain diagnostics.
+3. Preserve unrecognized prose in a malformed citation field and flag it. A
+   truncated label-only fragment (such as `P1, P`) is flagged without adding it to
+   answer prose. Never assume unknown XML-like wrappers or arbitrary inline
+   `ANSWER:` text are control syntax. These can remain in extracted text.
+4. Fenced backtick/tilde blocks shield headers, citation labels and refusal tokens.
+   Inline backtick spans shield inline citations/refusal tokens too. An unclosed
+   fence is preserved and flagged. This parser is not a complete Markdown parser;
+   indented code blocks and arbitrary quoting conventions are not inferred.
+5. Recognize a standalone `INSUFFICIENT_EVIDENCE` or `insufficient evidence`
+   (case-insensitive, optional terminal `.`/`!`), also in an answer/citation field.
+   A marker followed by a colon is structural; retain its trailing explanation.
+   The explicit underscore token embedded in prose outside code is structural
+   too. Other mentions of the spaced phrase in prose are flagged for review and
+   are not automatically interpreted as a semantic refusal.
+
+## Refusal and scoring policy
+
+| Status | Structural definition | `answer.abstained` | Scoring treatment |
+|---|---|---|---|
+| `answered` | Other text, no structural refusal | false | Score extracted text normally |
+| `abstained` | Refusal marker with no other text | true | Empty answer; no valid citations; answer-quality metrics zero as in the original harness |
+| `partial_refusal` | Marker plus other content | false | Preserve content/citations; score it; count partial status separately |
+| `empty` | No substantive text or refusal | true | Empty answer, separately identifiable |
+
+`partial_refusal` is a structural label, not proof that the remaining text answers
+part of the question: it may be a refusal explanation, an unsupported claim, or
+an incomplete answer. Standalone markers are removed from extracted prose;
+embedded underscore tokens remain visible in their surrounding sentences. Raw
+output is always preserved. Invalid citation labels remain diagnostics even on
+abstention, matching the existing representation.
+
+Full abstentions and partial refusals are **not** combined into a single success
+rate. Each condition gets status counts and a separate partial-refusal rate.
+The existing metric harness is reused, but its non-answerable-condition field
+`unsupported_answer_rate` is renamed to `non_abstention_rate` in v2 summaries;
+its numeric definition does not change. Missing annotated gold does not prove
+that every remaining page is non-supporting. No dataset labels are changed.
+
+## Isolation and provenance
+
+Preparation validates that every saved v1 parse is reproduced by the unchanged
+v1 parser. It rejects duplicate keys, mismatched systems/counts, unknown evidence
+pages, changed v1 parsed fields and unsafe output paths. It preserves question,
+reference, supplied page order, raw output, token counts, log-probabilities and
+original generation timings. It drops old per-record metrics before reparsing.
+
+The snapshot binds source file hashes, corpus manifest/text hashes, parser and
+metric implementation hashes, Git HEAD and dirty-state metadata, record counts,
+status counts, and a field-by-field change log. Scoring verifies the snapshot,
+corpus text and implementation again; changed evaluation code requires a fresh
+snapshot. Published `results/` paths and source-input overlaps are refused.
+All snapshots and scoring attempts refuse to overwrite existing directories.
+
+Generation cost/hardware metadata is copied from original summaries and labelled
+as such; it is not remeasured on the scoring machine. `lexical` mode loads no
+model and has no NLI scores. `full` mode requires `HF_HUB_OFFLINE=1`, uses the
+cached NLI evaluator on **CPU**, and recomputes the original NLI metrics for both
+models. The evaluator is pinned to:
+
+- `cross-encoder/nli-deberta-v3-xsmall`
+- revision `a150876415327c80daeff35ca6f68f5ed8cf5c24`
+
+Missing cache files stop the full stage; downloads are not a fallback. The score
+manifest records evaluator identity, packages, implementation hashes and the
+prepared-manifest checksum. An interrupted scoring attempt is kept; choose a
+new `--label` (for example `full-attempt2`) rather than overwriting it. The full
+stage does not currently resume individual scoring records.
+
+## Execution and recovery
+
+From the repository root, prepare both models' four comparable evidence modes
+(540 responses each). The SmolVLM oracle-only system is outside this comparison.
+
+```bash
+HF_HUB_OFFLINE=1 PYTHONPATH=src .venv/bin/python -m mmrag.reparse_eval prepare \
+  --scored-runs artifacts/runs/generation/vidore_v3_computer_science \
+  --source-results results/generation/vidore_v3_computer_science \
+  --corpus data/processed/vidore_v3_computer_science \
+  --output artifacts/re-evaluation/interleaved-v2
+```
+
+A prepared snapshot already exists at that path after this implementation task;
+do not run preparation again there. Use a new path after any code change.
+
+The model-free stage was validated locally:
+
+```bash
+HF_HUB_OFFLINE=1 PYTHONPATH=src OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 \
+VECLIB_MAXIMUM_THREADS=2 .venv/bin/python -m mmrag.reparse_eval score \
+  --prepared artifacts/re-evaluation/interleaved-v2 \
+  --corpus data/processed/vidore_v3_computer_science --metric-set lexical
+```
+
+Full CPU NLI scoring is prepared, **not run**. Check disk space, memory pressure
+and other active work first. It reuses the cached evaluator, needs no generation,
+and may take tens of minutes. Exact command:
+
+```bash
+HF_HUB_OFFLINE=1 PYTHONPATH=src TOKENIZERS_PARALLELISM=false \
+OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 \
+.venv/bin/python -m mmrag.reparse_eval score \
+  --prepared artifacts/re-evaluation/interleaved-v2 \
+  --corpus data/processed/vidore_v3_computer_science --metric-set full
+```
+
+Outputs are isolated in `scores-lexical/` or `scores-full/` under the snapshot,
+including results, scored records, `SUMMARY.md` and `CHECKSUMS.sha256`. The
+published `results/SUMMARY.md` is not regenerated by this workflow. Preserve
+both original and v2 outputs. Independent adjudication is still needed to assess
+correctness/support and the mixed-refusal policy; the new parsing is not NLI
+calibration or an automatic correction of benchmark references.

@@ -62,3 +62,9 @@ citation line that the current parser drops; one includes a partial refusal.
 This is an assistant review with no independent adjudication, not an error-rate
 estimate. The original parser and published metrics are unchanged. Version and
 review any future reparse/rescore; preserve the original comparison.
+
+The subsequent [parser-v2 protocol](PARSER_V2_PROTOCOL.md) provides an opt-in
+structural parser and separate re-evaluation workflow for both models. It preserves
+mixed-response text and records partial refusals separately from full abstention.
+This is a post hoc sensitivity analysis: the legacy parser and original results
+are retained, and NLI recalibration/dataset relabeling are out of scope.
