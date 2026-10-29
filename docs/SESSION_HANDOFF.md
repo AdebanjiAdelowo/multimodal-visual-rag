@@ -6,6 +6,13 @@ checked in this session; everything else is labelled as an estimate or a plan.
 
 ## Latest update: 2026-10-29
 
+Parser-v2 preparation verified: implementation `bbaf4c5`, clean-tree snapshot
+`artifacts/re-evaluation/interleaved-v2/`, 1,080 saved responses, 29 changed parse
+or status records (17 SmolVLM / 12 Qwen). Separate lexical-only scoring is complete;
+full CPU NLI scoring remains pending. Checksums, immutable generation data and all
+source hashes verified. 83 offline tests and Ruff pass. Aggregate sensitivity and
+implementation hashes: results/analysis/parser_v2_preparation.json.
+
 Parser-v2 preparation (2026-10-29): opt-in `interleaved-v2` parser and isolated
 `mmrag.reparse_eval` prepare/score workflow implemented. Regression tests cover
 interleaved content, code literals, explicit/mixed refusals, input tampering and
