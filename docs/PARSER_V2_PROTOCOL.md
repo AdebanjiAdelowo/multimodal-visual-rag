@@ -162,3 +162,15 @@ Verification: 83 offline tests pass; Ruff lint/format checks pass. The 25 new
 cases cover parser behavior and snapshot/scoring integrity, using synthetic data
 and a fake NLI scorer for the full-stage control flow. Neural evaluator loading
 and full NLI rescoring remain unexecuted in this task.
+
+## Offline loader repair (2026-11-07)
+
+The initial full-stage attempt stopped before scoring: Hub cache validation
+required ancillary README/training-report files despite complete runtime assets.
+The loader now checks only the seven runtime files of the same pinned evaluator,
+still offline and CPU-only. The real cache lookup succeeds without downloads;
+84 offline tests and Ruff lint/format pass. No parser or metric rule changed.
+The failed log and prior snapshots are preserved. A fresh snapshot at
+`artifacts/re-evaluation/interleaved-v2-runtimefix-2026-11-07` binds the repaired
+implementation; use this path for full scoring instead of the historical path
+above. Full scoring remains pending until its checksummed manifest is produced.

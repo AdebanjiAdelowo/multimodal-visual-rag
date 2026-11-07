@@ -197,3 +197,36 @@ def test_full_scoring_reuses_harness_with_an_explicit_cpu_evaluator(
     assert summary["scoring_device"] == "cpu"
     assert summary["re_evaluation"]["nli_revision"] == reparse.NLI_REVISION
     assert not (output / "scores-lexical").exists()
+
+
+def test_offline_nli_loader_requires_runtime_files_not_readme_or_training_reports(monkeypatch):
+    import sys
+
+    import mmrag.eval.generation_metrics as metrics
+    import mmrag.reparse_eval as reparse
+
+    calls = []
+
+    def snapshot(repo, **kwargs):
+        calls.append((repo, kwargs))
+        assert kwargs["local_files_only"] is True
+        assert set(kwargs["allow_patterns"]) == {
+            "config.json",
+            "model.safetensors",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "special_tokens_map.json",
+            "added_tokens.json",
+            "spm.model",
+        }
+        return "/cached/pinned-snapshot"
+
+    def scorer(model, device):
+        assert model == "/cached/pinned-snapshot" and device == "cpu"
+        return "cpu-evaluator"
+
+    monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(snapshot_download=snapshot))
+    monkeypatch.setattr(metrics, "NLIScorer", scorer)
+    assert reparse.load_nli() == "cpu-evaluator"
+    assert calls[0][0] == reparse.NLI_MODEL
+    assert calls[0][1]["revision"] == reparse.NLI_REVISION

@@ -222,7 +222,22 @@ def load_nli():
 
     from mmrag.eval.generation_metrics import NLIScorer
 
-    snapshot = snapshot_download(NLI_MODEL, revision=NLI_REVISION, local_files_only=True)
+    # A model-loading cache need not contain the Hub repo's README/training reports.
+    # Check the files this pinned, single-safetensors evaluator actually loads.
+    snapshot = snapshot_download(
+        NLI_MODEL,
+        revision=NLI_REVISION,
+        local_files_only=True,
+        allow_patterns=[
+            "config.json",
+            "model.safetensors",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "special_tokens_map.json",
+            "added_tokens.json",
+            "spm.model",
+        ],
+    )
     return NLIScorer(snapshot, device="cpu")
 
 
