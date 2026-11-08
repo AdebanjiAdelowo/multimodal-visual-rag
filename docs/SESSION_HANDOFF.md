@@ -1,10 +1,21 @@
-# Session handoff (updated 2026-10-29; original checkpoint 2026-10-20)
+# Session handoff (updated 2026-11-08; original checkpoint 2026-10-20)
 
 Read this first, then `docs/COLAB_HANDOFF.md` (full detail on Colab work) and
 `docs/IMPLEMENTATION_STATUS.md` (status by area). Facts marked **verified** were run or
 checked in this session; everything else is labelled as an estimate or a plan.
 
-## Latest update: 2026-10-29
+## Latest update: 2026-11-08
+
+Full offline CPU NLI rescoring completed and verified for all 1,080 responses.
+The runtime loader fix is at `b00d727` and passed 84 offline tests and Ruff.
+The verified scores are in
+`artifacts/re-evaluation/interleaved-v2-runtimefix-2026-11-07/scores-full/`.
+See [protocol and comparison](PARSER_V2_PROTOCOL.md) and
+[aggregate results](../results/analysis/parser_v2_full_rescore.json).
+The next analysis priority is independent adjudication of mixed refusals and
+cases where the evidence and NLI scores disagree.
+
+## Previous update: 2026-10-29
 
 Parser-v2 preparation verified: implementation `bbaf4c5`, clean-tree snapshot
 `artifacts/re-evaluation/interleaved-v2/`, 1,080 saved responses, 29 changed parse

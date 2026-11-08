@@ -110,15 +110,15 @@ VECLIB_MAXIMUM_THREADS=2 .venv/bin/python -m mmrag.reparse_eval score \
   --corpus data/processed/vidore_v3_computer_science --metric-set lexical
 ```
 
-Full CPU NLI scoring is prepared, **not run**. Check disk space, memory pressure
-and other active work first. It reuses the cached evaluator, needs no generation,
-and may take tens of minutes. Exact command:
+Full CPU NLI scoring completed on 2026-11-08. For a fresh attempt, check disk space
+and memory pressure first and choose a new score label. The run reuses the cached
+evaluator and may take tens of minutes. The command used was:
 
 ```bash
-HF_HUB_OFFLINE=1 PYTHONPATH=src TOKENIZERS_PARALLELISM=false \
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONPATH=src TOKENIZERS_PARALLELISM=false \
 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 \
 .venv/bin/python -m mmrag.reparse_eval score \
-  --prepared artifacts/re-evaluation/interleaved-v2 \
+  --prepared artifacts/re-evaluation/interleaved-v2-runtimefix-2026-11-07 \
   --corpus data/processed/vidore_v3_computer_science --metric-set full
 ```
 
@@ -154,14 +154,12 @@ These are not 29 independently adjudicated model errors.
 The check includes protocol effects beyond the four audited content losses:
 for example, retaining malformed wrappers and exposing mixed refusals formerly
 collapsed into abstention. Increased or decreased F1 is not new model capability.
-Do not combine lexical-only v2 scores with old NLI values. Full NLI scoring has
-not run. The machine-readable preparation record is
+This lexical check preceded full NLI scoring. The machine-readable preparation record is
 [parser_v2_preparation.json](../results/analysis/parser_v2_preparation.json).
 
 Verification: 83 offline tests pass; Ruff lint/format checks pass. The 25 new
 cases cover parser behavior and snapshot/scoring integrity, using synthetic data
-and a fake NLI scorer for the full-stage control flow. Neural evaluator loading
-and full NLI rescoring remain unexecuted in this task.
+and a fake NLI scorer for the full-stage control flow.
 
 ## Offline loader repair (2026-11-07)
 
@@ -172,5 +170,37 @@ still offline and CPU-only. The real cache lookup succeeds without downloads;
 84 offline tests and Ruff lint/format pass. No parser or metric rule changed.
 The failed log and prior snapshots are preserved. A fresh snapshot at
 `artifacts/re-evaluation/interleaved-v2-runtimefix-2026-11-07` binds the repaired
-implementation; use this path for full scoring instead of the historical path
-above. Full scoring remains pending until its checksummed manifest is produced.
+implementation at `b00d727`. Its record files and parse-change log are byte-for-byte
+identical to those of the earlier snapshot.
+
+## Full offline rescore (2026-11-08)
+
+All eight systems and 1,080 responses completed on CPU with the pinned evaluator
+and two threads. The prepared and scored checksums verify. All source and corpus
+hashes still match, every raw generation record and its metadata were preserved,
+and the full run reproduces the earlier v2 lexical scores. For unchanged parsed
+inputs, the largest absolute NLI difference from v1 was below 0.000002. The
+aggregate artifact includes per-condition counts, original and v2 means, and
+descriptive paired bootstrap intervals on queries eligible under both versions.
+[Machine-readable rescore](../results/analysis/parser_v2_full_rescore.json)
+
+| System | Token F1 v1 → v2 | Answer entailment v1 → v2 | Faithfulness v1 → v2 |
+|---|---:|---:|---:|
+| smolvlm_500m_closed_book | 0.2507 → 0.2680 | 0.0992 → 0.1175 | — |
+| smolvlm_500m_text_rag | 0.3433 → 0.3566 | 0.2490 → 0.2493 | 0.4162 → 0.4226 |
+| smolvlm_500m_image_rag | 0.2993 → 0.2992 | 0.2110 → 0.1983 | 0.3653 → 0.3683 |
+| smolvlm_500m_image_text_rag | 0.2898 → 0.2922 | 0.2854 → 0.2854 | 0.3849 → 0.3844 |
+| qwen3vl_2b_closed_book | 0.3422 → 0.3422 | 0.1743 → 0.1743 | — |
+| qwen3vl_2b_text_rag | 0.3948 → 0.3932 | 0.3529 → 0.3677 | 0.3472 → 0.3408 |
+| qwen3vl_2b_image_rag | 0.3532 → 0.3498 | 0.3082 → 0.3087 | 0.3694 → 0.3667 |
+| qwen3vl_2b_image_text_rag | 0.3904 → 0.3972 | 0.3529 → 0.3529 | 0.3715 → 0.3736 |
+
+Qwen image plus text moved from 0.0044 behind text RAG to 0.0040 ahead on token
+F1. The v2 paired 95% interval for that gap spans −0.0544 to +0.0561 across 60
+answerable queries, so the ordering is sensitive to parser choice and uncertain
+under query resampling. Qwen text RAG had the highest v2 answer entailment.
+Answerable citation precision means stayed the same where defined. Qwen image
+plus text citation recall fell from 0.6026 to 0.5912 as its eligible denominator
+increased from 52 to 53. V2 flagged 14 partial refusals across both models and
+all conditions. Those cases are candidates for independent review of answer
+correctness and evidence support.

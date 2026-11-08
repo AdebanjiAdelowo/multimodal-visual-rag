@@ -137,12 +137,18 @@ interleaved content, code literals, explicit/mixed refusals, input tampering and
 output protection. The legacy production parser and published scores remain
 unchanged. Both models' 1,080 saved responses are the re-evaluation input; the
 separate snapshot is `artifacts/re-evaluation/interleaved-v2/`. Model-free lexical
-validation is separate from full NLI scoring, which remains pending. Exact commands,
+validation preceded the full offline NLI rescore. Exact commands,
 refusal semantics and recovery are in PARSER_V2_PROTOCOL.md. No GPU rerun is needed.
 
 Parser-v2 preparation verified: implementation `bbaf4c5`, clean-tree snapshot
 `artifacts/re-evaluation/interleaved-v2/`, 1,080 saved responses, 29 changed parse
 or status records (17 SmolVLM / 12 Qwen). Separate lexical-only scoring is complete;
-full CPU NLI scoring remains pending. Checksums, immutable generation data and all
+full CPU NLI scoring is recorded below. Checksums, immutable generation data and all
 source hashes verified. 83 offline tests and Ruff pass. Aggregate sensitivity and
 implementation hashes: results/analysis/parser_v2_preparation.json.
+
+Full parser-v2 NLI rescore completed on 2026-11-08. All eight systems and 1,080
+saved responses passed checksum and provenance checks. The Qwen text and
+image-plus-text ordering on token F1 reverses between parsers, with a paired
+interval spanning zero. See [protocol and comparison](PARSER_V2_PROTOCOL.md)
+and [aggregate results](../results/analysis/parser_v2_full_rescore.json).
