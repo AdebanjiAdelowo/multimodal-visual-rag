@@ -282,6 +282,25 @@ def model_revisions() -> dict[str, str]:
     return out
 
 
+def caption_coverage(repo: Path) -> dict[str, dict]:
+    """Record caption coverage without archiving the caption text."""
+    coverage = {}
+    for model in ("smolvlm_500m", "qwen3vl_4b"):
+        path = repo / CORPUS / "text" / f"caption_{model}.jsonl"
+        if not path.is_file():
+            continue
+        rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+        ids = sorted(row["page_id"] for row in rows)
+        coverage[model] = {
+            "records": len(rows),
+            "unique_pages": len(set(ids)),
+            "nonempty": sum(bool(row["text"].strip()) for row in rows),
+            "page_ids_sha256": hashlib.sha256("\n".join(ids).encode()).hexdigest(),
+            "caption_file_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        }
+    return coverage
+
+
 def write_archive(repo: Path, log: list[dict], commit: str) -> str:
     """Compile the report and zip everything produced so far. Called after every command."""
     out = WORK / "mmrag_results"
@@ -296,6 +315,7 @@ def write_archive(repo: Path, log: list[dict], commit: str) -> str:
     freeze = subprocess.run(
         [sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True
     ).stdout.splitlines()
+    corpus_meta = repo / CORPUS / "meta.json"
     session = {
         "tag": TAG,
         "source_commit": commit,
@@ -305,6 +325,8 @@ def write_archive(repo: Path, log: list[dict], commit: str) -> str:
         "n_ood": N_OOD,
         "generation_retrieval": BEST_RETRIEVAL,
         "model_revisions": model_revisions(),
+        "corpus": json.loads(corpus_meta.read_text()) if corpus_meta.is_file() else None,
+        "caption_coverage": caption_coverage(repo),
         "packages": freeze,
     }
     (out / f"session_{TAG}.json").write_text(json.dumps(session, indent=2))
