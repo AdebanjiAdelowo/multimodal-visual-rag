@@ -228,8 +228,12 @@ def main() -> None:
     # The hosted Python may be newer than the range the package declares.
     sh([sys.executable, "-m", "pip", "install", "-q", "--ignore-requires-python",
         "-e", ".[models,late,quant]"], cwd=repo)  # fmt: skip
-    print(subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
-                         capture_output=True, text=True).stdout, flush=True)  # fmt: skip
+    gpu_info = subprocess.run(
+        ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
+    print("\n".join(gpu_info), flush=True)
 
     log = []
     archive = ""
@@ -259,10 +263,10 @@ def main() -> None:
                 entry["failed_commands"].append(" ".join(cmd))
                 if stage == "data":
                     break
-            archive = write_archive(repo, [*log, {**entry, "seconds": None}], commit)
+            archive = write_archive(repo, [*log, {**entry, "seconds": None}], commit, gpu_info)
         entry["seconds"] = round(time.perf_counter() - t0, 1)
         log.append(entry)
-        archive = write_archive(repo, log, commit)
+        archive = write_archive(repo, log, commit, gpu_info)
         if stage == "data" and entry["status"] == "failed":
             sys.exit("The data stage failed; nothing else can run.")
 
@@ -301,7 +305,7 @@ def caption_coverage(repo: Path) -> dict[str, dict]:
     return coverage
 
 
-def write_archive(repo: Path, log: list[dict], commit: str) -> str:
+def write_archive(repo: Path, log: list[dict], commit: str, gpu_info: list[str]) -> str:
     """Compile the report and zip everything produced so far. Called after every command."""
     out = WORK / "mmrag_results"
     shutil.rmtree(out, ignore_errors=True)
@@ -319,6 +323,7 @@ def write_archive(repo: Path, log: list[dict], commit: str) -> str:
     session = {
         "tag": TAG,
         "source_commit": commit,
+        "gpus": gpu_info,
         "elapsed_hours": round((time.time() - T_START) / 3600, 2),
         "stages": log,
         "n_queries": N_QUERIES,
