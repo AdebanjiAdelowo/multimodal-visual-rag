@@ -109,6 +109,23 @@ IDs are fully specified in the JSON. The two HR controls use `hr-*` question IDs
 | A26 | text_rag / answerable | q1182 | The raw answer addresses the function signature, then explicitly states the mixed-loops information is missing and ends with INSUFFICIENT_EVIDENCE. The parser retains only the first part and marks it non-abstaining. Partial-refusal semantics need an explicit protocol. |
 | A27 | text_rag / missing_evidence | q1191 | The raw response gives the target string instead of executable print code and a second ANSWER block describing lowercase naming. The parser drops the second block; fixing extraction would not by itself make the response correct. |
 
+## Baseline retrieval and answer review
+
+Page and query prefixes follow the case table above. In the committed
+`hybrid_text` rankings, **q2** received p632, p586 and p631 in its first three
+positions. Its sole annotated relevant page, p645, was outside that context.
+The source text on p632 discusses authentication and authorization, while
+p645 summarizes the single-factor and two-factor distinction requested by q2.
+This is a top-three miss against the annotations.
+
+The saved Colab answers show different errors after retrieval:
+
+| Question | Evidence supplied | Raw-answer finding |
+|---|---|---|
+| q147 | p551, p582, p586 as OCR | The ASCII compatibility explanation is supported by p551; the answer cites p582, a chapter review with exercises. |
+| q6 | p706, p666, p713 as images | The answer claims compilers use less memory and cites p666. The cited page supports the speed comparison and supplies no memory comparison. |
+| q118 | p347, p306, p348 as images, with gold p300 withheld | The answer says “No” and cites p347, which describes `head`. The supplied pages leave the requested default behavior of `tail` unsupported. |
+
 ## Next actions, in order
 
 1. Add synthetic regression tests for interleaved answer/citation blocks and mixed

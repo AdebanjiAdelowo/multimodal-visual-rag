@@ -148,7 +148,6 @@ Token F1 against full-sentence reference answers understates correctness, and th
 
 The pinned 2B model was evaluated with the same questions and frozen retrieved
 pages as SmolVLM: 540 generations, float16, greedy decoding, 160-token limit.
-All output checksums and paired inputs were verified locally before CPU scoring.
 
 | Evidence | SmolVLM token F1 | Qwen token F1 | Qwen minus SmolVLM [paired 95% interval] |
 |---|---:|---:|---|
@@ -167,9 +166,11 @@ that every answer is supported. See the full [results](results/SUMMARY.md) and
 
 The full run took 52 minutes. Peak allocated VRAM was 7.30 GiB; peak reserved
 VRAM reached 14.28 GiB, with one allocator warning followed by successful
-completion. 115/540 outputs reached the token limit. Hardware timings are not
-comparable to the MPS baseline. Recovery and provenance are documented in
-[COLAB_HANDOFF.md](docs/COLAB_HANDOFF.md).
+completion. 115/540 outputs reached the token limit. The Apple MPS and Colab T4 runs provide a paired answer-quality comparison across
+hardware. A direct timing comparison requires a shared runtime and timing scope.
+A targeted review found unsupported claims, citation errors and failures to abstain
+when the supplied pages lacked evidence. See the [failure audit](docs/QWEN3VL_2B_FAILURE_AUDIT.md)
+and [Colab run provenance](docs/COLAB_HANDOFF.md#benchmark-run-imported-2026-10-25).
 
 ## Installation
 

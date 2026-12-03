@@ -1,6 +1,6 @@
 # Experiment status
 
-Last updated: 2026-12-03. A row is marked DONE only if its result file is in `results/`.
+Last updated: 2026-12-04. A row is marked DONE only if its result file is in `results/`.
 
 `C=data/processed/vidore_v3_computer_science` in all commands. Set `MMRAG_FORCE_IPV4=1` on networks with a broken IPv6 route.
 
@@ -87,8 +87,30 @@ The [paired comparison](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) use
 | SmolVLM-500M vs Qwen3-VL-2B, matched questions and evidence | DONE | [Paired results](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) |
 | Comparison including Qwen3-VL-4B and 8B | PENDING (GPU) | Kaggle stages `generation` and `generation_8b` |
 | Query origin (human vs synthetic) | DONE | origin table in the results summary |
-| Qualitative failure cases with source references | PENDING | to be drawn from `artifacts/runs/generation/*.scored.jsonl` and checked against the source pages |
+| Qualitative failure cases with source references | DONE for the Colab study | [Raw-answer and source-page audit](QWEN3VL_2B_FAILURE_AUDIT.md); Kaggle cases require verified outputs |
 
 ## Why runs are pending
 
 The remaining experiments need a CUDA GPU: the 4B and 8B generators and ColQwen2 do not fit in 18 GB of unified memory alongside other work, and full-corpus captioning takes hours locally. `kaggle/run_gpu.py` runs all of them and writes to `results_t4/`, leaving the local `results/` untouched.
+
+## Kaggle workload audit, 2026-12-04
+
+Kaggle reported 4.50 of 30 GPU-hours remaining, with the next refresh listed
+as 2026-12-05 00:00 in the quota response. The full remaining suite was
+estimated at 8–14 single-T4 GPU-hours for planning. Kaggle documents a
+[12-hour CPU/GPU batch limit](https://www.kaggle.com/docs/notebooks#technical-specifications).
+The runner's budget check applies before each command starts. The API job
+timeout applies to the whole session.
+
+The existing project kernel returned HTTP 404. The first closeout job uses
+source `5d5693f0390f5cbd3b391deb6e8fba59d08738f6` and the existing runner with
+`data,retrieval`, tag `kaggle_retrieval`, a 1.8-hour command-start budget, and a
+7,200-second API timeout. The requested accelerator is `NvidiaTeslaT4`. The
+actual GPU count and elapsed time must come from the job log and archive.
+
+| Session | Settings and output |
+|---|---|
+| `adebanjiadelowo/mmrag-retrieval-closeout/1` | All 16 retrieval strategies, including CLIP and ColQwen2. Output `/kaggle/working/mmrag_results.zip`, with metrics in `results_kaggle_retrieval/`. |
+| Captions | SmolVLM-500M and Qwen3-VL-4B over all 1,360 pages, followed by four caption retrieval strategies over the same 215 queries. |
+| Matched generation | Default 60 answerable and 30 out-of-domain questions, seed 13, with withheld-gold and oracle variants. Validate 90 closed-book, 150 per RAG mode and 60 oracle records per model. The Colab run covers the four non-oracle modes. |
+| 8B and ablations | Run the 8B 4-bit comparison in a separate session. The eight 4B ablations have 120 records each, with 60 answerable and 60 evidence-withheld. |
