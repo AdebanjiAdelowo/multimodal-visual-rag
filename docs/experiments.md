@@ -1,6 +1,6 @@
 # Experiment status
 
-Last updated: 2026-10-11. A row is marked DONE only if its result file is in `results/`.
+Last updated: 2026-12-03. A row is marked DONE only if its result file is in `results/`.
 
 `C=data/processed/vidore_v3_computer_science` in all commands. Set `MMRAG_FORCE_IPV4=1` on networks with a broken IPv6 route.
 
@@ -55,7 +55,8 @@ A 400-page pool corpus for a smaller local version of this experiment can be bui
 | Experiment | Status | Where |
 |---|---|---|
 | SmolVLM-500M, four evidence modes + oracle, 60 answerable, 60 evidence-withheld, 30 out-of-domain | DONE (local, MPS) | `results/generation/vidore_v3_computer_science/` |
-| Same design on the T4 with SmolVLM-500M, Qwen3-VL-2B, Qwen3-VL-4B | PENDING (GPU) | Kaggle stage `generation` |
+| Qwen3-VL-2B, four evidence modes + oracle, matched to the SmolVLM questions and retrieved pages | DONE (Colab T4) | [540 verified generations and offline scoring](COLAB_HANDOFF.md#benchmark-run-imported-2026-10-25) |
+| Same-hardware comparison of SmolVLM-500M, Qwen3-VL-2B and Qwen3-VL-4B on a T4 | PENDING (GPU) | Kaggle stage `generation` |
 | Qwen3-VL-8B in 4-bit, same design | PENDING (GPU) | Kaggle stage `generation_8b` |
 
 Local command:
@@ -66,7 +67,7 @@ mmrag eval-generation configs/generation/smolvlm_500m_{closed_book,text_rag,imag
 
 Notes on the local run. It took about 20 minutes of generation and about 25 minutes of NLI scoring on the CPU. The first attempt was stopped after 181 generations because the MPS buffer cache had grown to 15.4 GB; it was resumed after the fix in `TransformersVLM.generate`. Closed-book and text-RAG were then repeated from scratch: all 240 answers were identical, and the text-RAG records were replaced by the repeat so that their latency is not affected by the swapping of the first attempt.
 
-Qwen3-VL-2B is cached locally (4.0 GB) and would fit in memory, but it runs on the GPU together with the larger models so that all generators are measured on one machine.
+The [paired comparison](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) uses the same questions and evidence across models. Its latency and memory measurements come from different hardware (Apple MPS and Colab T4). The same-hardware comparison remains open.
 
 ## Ablations
 
@@ -82,10 +83,11 @@ Qwen3-VL-2B is cached locally (4.0 GB) and would fit in memory, but it runs on t
 | Number of pages given to the generator | PENDING (GPU) | `--max-pages 1`, `2`, `5` on `eval-generation` |
 | Image resolution | PENDING (GPU) | `--image-max-side 512`, `768`, `1536` |
 | Text context budget | PENDING (GPU) | `--max-chars 800`, `5000` |
-| Direct model vs RAG | DONE for SmolVLM-500M | `*_closed_book` vs `*_rag` systems; larger models on GPU |
-| Small vs larger generators | PENDING (GPU) | SmolVLM-500M done locally; Qwen3-VL 2B, 4B, 8B on GPU |
+| Direct model vs RAG | DONE for SmolVLM-500M and Qwen3-VL-2B | `*_closed_book` vs `*_rag` systems in the [results summary](../results/SUMMARY.md) |
+| SmolVLM-500M vs Qwen3-VL-2B, matched questions and evidence | DONE | [Paired results](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) |
+| Comparison including Qwen3-VL-4B and 8B | PENDING (GPU) | Kaggle stages `generation` and `generation_8b` |
 | Query origin (human vs synthetic) | DONE | origin table in the results summary |
-| Qualitative failure cases with source references | PENDING | to be drawn from `artifacts/runs/generation/*.scored.jsonl` once the larger generators have run |
+| Qualitative failure cases with source references | PENDING | to be drawn from `artifacts/runs/generation/*.scored.jsonl` and checked against the source pages |
 
 ## Why runs are pending
 
