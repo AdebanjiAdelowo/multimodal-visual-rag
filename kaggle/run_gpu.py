@@ -285,8 +285,14 @@ def model_revisions() -> dict[str, str]:
     """Commit of every Hugging Face model in the cache, for the session record."""
     hub = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface")) / "hub"
     out = {}
-    for ref in sorted(hub.glob("models--*/refs/main")):
-        out[ref.parts[-3].removeprefix("models--").replace("--", "/")] = ref.read_text().strip()
+    for model_dir in sorted(hub.glob("models--*")):
+        name = model_dir.name.removeprefix("models--").replace("--", "/")
+        snapshots = sorted(p.name for p in (model_dir / "snapshots").glob("*") if p.is_dir())
+        main_ref = model_dir / "refs" / "main"
+        if len(snapshots) == 1:
+            out[name] = snapshots[0]
+        elif main_ref.is_file():
+            out[name] = main_ref.read_text().strip()
     return out
 
 
@@ -323,7 +329,12 @@ def write_archive(repo: Path, log: list[dict], commit: str, gpu_info: list[str])
     freeze = subprocess.run(
         [sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True
     ).stdout.splitlines()
-    corpus_meta = repo / CORPUS / "meta.json"
+    corpus = repo / CORPUS
+    corpus_meta = corpus / "meta.json"
+    inputs = (
+        "pages.jsonl", "queries.jsonl", "qrels.jsonl", "ood_queries.jsonl",
+        "text/ocr_tesseract.jsonl", "text/parser_markdown.jsonl",
+    )  # fmt: skip
     session = {
         "tag": TAG,
         "source_commit": commit,
@@ -335,6 +346,11 @@ def write_archive(repo: Path, log: list[dict], commit: str, gpu_info: list[str])
         "generation_retrieval": BEST_RETRIEVAL,
         "model_revisions": model_revisions(),
         "corpus": json.loads(corpus_meta.read_text()) if corpus_meta.is_file() else None,
+        "corpus_inputs_sha256": {
+            name: hashlib.sha256((corpus / name).read_bytes()).hexdigest()
+            for name in inputs
+            if (corpus / name).is_file()
+        },
         "caption_coverage": caption_coverage(repo),
         "packages": freeze,
     }
