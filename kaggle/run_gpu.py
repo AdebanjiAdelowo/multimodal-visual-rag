@@ -246,7 +246,8 @@ def main() -> None:
         for cmd in COMMANDS[stage]:
             if time.time() - T_START > BUDGET_S:
                 print(f"SKIPPED (time budget): {' '.join(cmd)}", flush=True)
-                entry["status"] = "partial" if entry["commands"] else "skipped"
+                if entry["status"] != "failed":
+                    entry["status"] = "partial" if entry["commands"] else "skipped"
                 entry["skipped_commands"].append(" ".join(cmd))
                 continue
             t_cmd = time.perf_counter()
@@ -263,7 +264,10 @@ def main() -> None:
                 entry["failed_commands"].append(" ".join(cmd))
                 if stage == "data":
                     break
-            archive = write_archive(repo, [*log, {**entry, "seconds": None}], commit, gpu_info)
+            checkpoint = {**entry, "seconds": None}
+            if checkpoint["status"] == "completed":
+                checkpoint["status"] = "partial"
+            archive = write_archive(repo, [*log, checkpoint], commit, gpu_info)
         entry["seconds"] = round(time.perf_counter() - t0, 1)
         log.append(entry)
         archive = write_archive(repo, log, commit, gpu_info)
