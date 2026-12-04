@@ -114,3 +114,22 @@ actual GPU count and elapsed time must come from the job log and archive.
 | Captions | SmolVLM-500M and Qwen3-VL-4B over all 1,360 pages, followed by four caption retrieval strategies over the same 215 queries. |
 | Matched generation | Default 60 answerable and 30 out-of-domain questions, seed 13, with withheld-gold and oracle variants. Validate 90 closed-book, 150 per RAG mode and 60 oracle records per model. The Colab run covers the four non-oracle modes. |
 | 8B and ablations | Run the 8B 4-bit comparison in a separate session. The eight 4B ablations have 120 records each, with 60 answerable and 60 evidence-withheld. |
+
+Version 1 reached Kaggle's 7,200-second timeout with two Tesla T4s
+(15,360 MiB each). The last logged command was Tesseract OCR. Kaggle returned
+`CANCEL_ACKNOWLEDGED`. The recovered checkpoint had valid internal checksums
+and the expected source commit, but zero ranking files and no model revisions.
+Its data-stage entry has `seconds: null` and lists only hardware inspection and
+benchmark materialization. The entry's optimistic status flag does not
+establish completion. Archive SHA-256:
+`08be33c9a659f1fa1c1afa933bf952b239c74081dc037d3a028918e77363a261`.
+Quota decreased from 4.50 to 2.37 hours between the preflight and recovery checks.
+The checkpoint's 0.08 hours covers only the work it captured.
+
+Version 2 is a modified retry with the same source commit, output path, and
+timeout. The kernel wrapper sets `OMP_THREAD_LIMIT=1` for the four OCR
+workers and splits retrieval into three commands so completed groups can be
+recovered separately. The first group evaluates OCR, SigLIP and CLIP. The second
+evaluates ColSmol and ColQwen2. The third evaluates the remaining strategies.
+Runner SHA-256:
+`8ac742f5023ee2255c72a2f73a33af8cb6b564b5640a3db317d34579a3f6c988`.
