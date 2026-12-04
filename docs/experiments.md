@@ -1,6 +1,6 @@
 # Experiment status
 
-Last updated: 2026-12-04. A row is marked DONE only if its result file is in `results/`.
+Last updated: 2026-12-04. DONE denotes a verified result in the baseline or Kaggle result directories.
 
 `C=data/processed/vidore_v3_computer_science` in all commands. Set `MMRAG_FORCE_IPV4=1` on networks with a broken IPv6 route.
 
@@ -20,7 +20,7 @@ Last updated: 2026-12-04. A row is marked DONE only if its result file is in `re
 | `bm25_ocr`, `bm25_parser`, `dense_ocr`, `dense_parser`, `hybrid_text`, `hybrid_text_rerank` | DONE | `results/retrieval/vidore_v3_computer_science/` |
 | `visual_siglip`, `hybrid_bm25_siglip`, `hybrid_text_siglip`, `hybrid_text_siglip_w025`, `hybrid_text_siglip_rerank` | DONE | same directory; run on 2026-10-10 with lowercased queries |
 | `late_colsmol`, `hybrid_text_colsmol`, `hybrid_text_colsmol_rerank` | DONE | same directory; the page index took 29 minutes to build on MPS (1,139 patch vectors per page, 398 MB on disk) |
-| `visual_clip` | PENDING (GPU) | Kaggle stage `retrieval` (0.6 GB download). |
+| `visual_clip` | DONE (Kaggle T4) | [12 verified retrieval strategies](../results_kaggle_retrieval/SUMMARY.md) |
 | `late_colqwen2` | PENDING (GPU) | Kaggle stage `retrieval`. |
 
 Commands:
@@ -133,3 +133,19 @@ recovered separately. The first group evaluates OCR, SigLIP and CLIP. The second
 evaluates ColSmol and ColQwen2. The third evaluates the remaining strategies.
 Runner SHA-256:
 `8ac742f5023ee2255c72a2f73a33af8cb6b564b5640a3db317d34579a3f6c988`.
+
+Version 2 reached Kaggle `COMPLETE` after 0.48 hours of runner wall time on
+two Tesla T4s. Data took 1,241.9 s and retrieval 432.4 s. The verified archive
+contains 12 strategies with all 215 unique query IDs and matching benchmark
+page IDs. The runner reported completion at the command level. Four strategies
+were skipped because Kaggle's TorchAO 0.10.0 was incompatible with the installed
+Transformers. See the [archive digest, model revisions and skips](../results_kaggle_retrieval/provenance.json).
+
+Two private follow-up sessions use source
+`39b4f17a78a8f31cdaa517a81e62a470e2c2badb`. Both request `NvidiaTeslaT4` and
+write `/kaggle/working/mmrag_results.zip`.
+
+| Session | Workload | API timeout | Runner SHA-256 |
+|---|---|---:|---|
+| `adebanjiadelowo/mmrag-smol-captions-closeout/1` | SmolVLM captions, BM25 and dense caption evaluation, plus matched OCR and visual baselines | 3,900 s | `e25d6c8c56a17e3da80f26b4e5c2bfb352e128bc2f049fa0d998b41390a614bb` |
+| `adebanjiadelowo/mmrag-colqwen-closeout/1` | ColQwen2 and ColSmol, with TorchAO 0.17.0, using page images and skipping unused OCR and OOD preparation | 2,400 s | `c9b45200a3137c7a11080a2e66e52195a343ee9f8796c6f2789090eb4850a3d6` |

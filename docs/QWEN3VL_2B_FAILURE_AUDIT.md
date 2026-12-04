@@ -118,6 +118,12 @@ The source text on p632 discusses authentication and authorization, while
 p645 summarizes the single-factor and two-factor distinction requested by q2.
 This is a top-three miss against the annotations.
 
+In the Kaggle retrieval runs, **computer_science-q0** asks if a Python
+variable name can start with a digit. CLIP missed the relevant page in its top
+ten. Its first three pages, p176, p34 and p216, cover dictionaries, conditional
+statements and classes. Dense OCR ranked p157 first. Its variable naming section
+explicitly rules out a leading digit.
+
 The saved Colab answers show different errors after retrieval:
 
 | Question | Evidence supplied | Raw-answer finding |

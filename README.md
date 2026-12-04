@@ -95,7 +95,7 @@ The full protocol and the known weaknesses of each automatic metric are in [docs
 
 ## Results
 
-Retrieval and SmolVLM numbers below were measured on an Apple M3 Pro with 18 GB of memory. Qwen3-VL-2B generation ran on a Colab Tesla T4; scoring ran locally on CPU. Brackets are 95% bootstrap intervals. The complete tables, including every paired comparison, are generated from the result files into [results/SUMMARY.md](results/SUMMARY.md). Experiments that need a CUDA GPU (ColQwen2, caption-based retrieval, larger generators) are listed with their commands in [docs/experiments.md](docs/experiments.md).
+The MPS retrieval and SmolVLM runs used an Apple M3 Pro with 18 GB of memory. Qwen3-VL-2B generation ran on a Colab Tesla T4; scoring ran locally on CPU. Brackets are 95% bootstrap intervals. The complete tables, including every paired comparison, are generated from the result files into [results/SUMMARY.md](results/SUMMARY.md). Experiments that need a CUDA GPU (ColQwen2, caption-based retrieval, larger generators) are listed with their commands in [docs/experiments.md](docs/experiments.md).
 
 ### Retrieval
 
@@ -121,6 +121,14 @@ Findings, with paired bootstrap differences in nDCG@10 over the same queries:
 - **Reranking is not worth its cost on a strong first stage (RQ4).** A MiniLM cross-encoder over the top 20 changes the text hybrid by +0.001 [-0.024, +0.025] at about 20 times the latency (14 ms to 271 ms). It does repair a damaged ranking: the equal-weight SigLIP hybrid recovers from 0.556 to 0.691.
 - **Complete evidence sets are rarely retrieved.** The best strategy places every relevant page in the top 10 for 43% of queries.
 - **Human-written queries are easier than synthetic ones for lexical retrieval.** BM25 scores 0.676 on the 110 human-written queries and 0.589 on the 105 synthetic ones, so the synthetic queries do not favour word overlap with the page text.
+
+### Kaggle T4 retrieval
+
+On the same 215 queries, CLIP ViT-B/32 scored 0.025 nDCG@10, compared with
+0.095 for SigLIP2 and 0.664 for dense OCR. The paired CLIP-minus-SigLIP2
+difference was −0.070 [−0.095, −0.047]. The two visual encoders took
+9.0 and 8.9 ms per query, respectively, in the same session with prebuilt
+indexes. See the [Kaggle retrieval tables](results_kaggle_retrieval/SUMMARY.md).
 
 ### Generation
 
