@@ -175,3 +175,44 @@ The output is `/kaggle/working/mmrag_results.zip`.
 |---|---|
 | `adebanjiadelowo/mmrag-smol-captions-full/1` | `540aa6297db18413c10c768be8662c3fc4874724f2127b7677cee715b8d4f5c3` |
 | `adebanjiadelowo/mmrag-qwen-captions-full/1` | `abe8b134f39e3de56373ddc34a499187b072d6a4aba01519c63c437d40d2e202` |
+
+Both sessions reached Kaggle `COMPLETE`.
+
+**SmolVLM-500M: complete.** All commands finished in 1.85 hours on two T4s.
+Captioning took 5,311.6 s, and all 1,360 pages received non-empty captions.
+The archive (SHA-256
+`484617d10a3e56c1292d854570e778fcf6cd40da335e205c51860a85bdb63cd8`) passed
+all 12 checksums. Its [results, provenance and comparisons](../results_kaggle_smol_captions/SUMMARY.md)
+are imported. nDCG@10 over 215 queries:
+
+| Strategy | nDCG@10 |
+|---|---|
+| `dense_ocr` | 0.664 [0.631, 0.698] |
+| `bm25_ocr` | 0.633 [0.594, 0.673] |
+| `dense_caption` | 0.335 [0.295, 0.374] |
+| `bm25_caption` | 0.283 [0.243, 0.322] |
+| `visual_siglip` | 0.095 [0.072, 0.119] |
+
+SmolVLM captions trail OCR by 0.329 (dense) and 0.350 (BM25), with p < 0.001
+in both cases. The gap holds on queries with non-text gold evidence (dense
+-0.291 [-0.348, -0.234]). The OCR and SigLIP2 baselines match the committed
+`results_kaggle_retrieval` values to three decimals.
+
+**Qwen3-VL-4B: no retrieval results.** All 1,360 pages were captioned at 7.7 s per
+page in 10,629.0 s, with none empty (caption file SHA-256
+`af48817bf6f7dfbd1f48e39399a491657fa179ea3b8d1b65b86747ae04168002`). The
+session runner set `MMRAG_BUDGET_HOURS=3.25`. Evaluation was due to start at
+3.31 hours, so it was skipped, and the captions stage was recorded as
+`partial`. The archive (SHA-256
+`202943833951b44cbdb4aebb68645046b52b9cebb646b6667663473f2b5ec06d`) holds
+only the session record. The caption text was in session scratch and was lost.
+SmolVLM's evaluation of the same five strategies took about 2 minutes, so
+evaluation would have fitted inside the 3.5-hour timeout.
+
+The runner now allows caption evaluations to start within `MMRAG_RESERVE_HOURS`
+(default 0.25) after the budget. Caption evaluations are the only commands
+whose input exists only in session scratch. Status: Qwen3-VL-4B caption
+retrieval is **PENDING**. A retry needs about 3.4 hours of T4 time, which is
+0.34 hours of data preparation, 2.95 hours of captioning and about 0.05 hours
+of evaluation. The API timeout should be at least the budget plus the reserve
+plus that evaluation time, for example 14,400 s with the 3.25-hour budget.

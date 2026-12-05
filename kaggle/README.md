@@ -45,6 +45,7 @@ No credentials are required inside the job: the benchmark and all models are pub
 | `MMRAG_N_OOD` | `30` | out-of-domain questions |
 | `MMRAG_TAG` | `t4` | suffix of the output directories |
 | `MMRAG_BUDGET_HOURS` | `10.5` | no new command starts after this much wall-clock time |
+| `MMRAG_RESERVE_HOURS` | `0.25` | caption evaluations may still start this long after the budget, because the captions they read are not archived |
 
 The defaults reproduce the local protocol (60 answerable questions, 30 out-of-domain questions, seed 13, text-hybrid retrieval), so every generator on every machine answers exactly the same examples and can be compared pairwise. With the defaults each generator produces 600 answers.
 

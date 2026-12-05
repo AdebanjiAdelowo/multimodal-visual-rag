@@ -25,6 +25,8 @@ Environment overrides (all optional):
   MMRAG_TAG         suffix of the result directories (default t4)
   MMRAG_BUDGET_HOURS  wall-clock budget; commands that would start after it are
                       skipped and recorded, so the session ends cleanly (default 10.5)
+  MMRAG_RESERVE_HOURS extra start window for caption evaluations, whose input
+                      captions are not archived (default 0.25)
 """
 
 from __future__ import annotations
@@ -49,6 +51,10 @@ GENERATORS = [
 ]
 TAG = os.environ.get("MMRAG_TAG", "t4")
 BUDGET_S = float(os.environ.get("MMRAG_BUDGET_HOURS", "10.5")) * 3600
+# Caption text stays in session scratch and is not archived, so an evaluation that
+# reads it is the only way captions leave the session. Such a command may still start
+# within this reserve after the budget; set the session timeout to cover it.
+RESERVE_S = float(os.environ.get("MMRAG_RESERVE_HOURS", "0.25")) * 3600
 T_START = time.time()
 # Scratch space for the source copy, the benchmark and model weights. On Kaggle it is
 # outside /kaggle/working, so page images and page text never enter the notebook output.
@@ -188,6 +194,18 @@ COMMANDS: dict[str, list[list[str]]] = {
 }
 
 
+def reads_session_captions(cmd: list[str]) -> bool:
+    """An evaluation whose inputs include captions generated earlier in this session."""
+    return cmd[1] == "eval-retrieval" and any(
+        Path(a).name.startswith(("bm25_caption", "dense_caption")) for a in cmd[2:]
+    )
+
+
+def start_limit(cmd: list[str]) -> float:
+    """Elapsed seconds after which the command is skipped rather than started."""
+    return BUDGET_S + (RESERVE_S if reads_session_captions(cmd) else 0.0)
+
+
 def sh(cmd: list[str], cwd: Path | None = None) -> None:
     print("+", " ".join(cmd), flush=True)
     subprocess.run(cmd, cwd=cwd, check=True)
@@ -244,7 +262,7 @@ def main() -> None:
         }  # fmt: skip
         t0 = time.perf_counter()
         for cmd in COMMANDS[stage]:
-            if time.time() - T_START > BUDGET_S:
+            if time.time() - T_START > start_limit(cmd):
                 print(f"SKIPPED (time budget): {' '.join(cmd)}", flush=True)
                 if entry["status"] != "failed":
                     entry["status"] = "partial" if entry["commands"] else "skipped"

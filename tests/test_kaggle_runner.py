@@ -99,3 +99,57 @@ def test_dry_run_writes_verifiable_archive_and_respects_budget(monkeypatch, tmp_
     assert status["generation"]["status"] == "partial"
     assert len(status["generation"]["skipped_commands"]) == 1
     assert not (tmp_path / "working" / "multimodal-visual-rag").exists()  # no pages in the output
+
+
+def test_caption_evaluation_may_start_within_the_reserve(monkeypatch):
+    """Captions are not archived, so their evaluation gets a reserve after the budget."""
+    runner = load_runner(monkeypatch, MMRAG_BUDGET_HOURS="3.25", MMRAG_RESERVE_HOURS="0.25")
+    caption_eval = runner.COMMANDS["captions"][-1]
+    assert runner.reads_session_captions(caption_eval)
+    assert not runner.reads_session_captions(runner.COMMANDS["retrieval"][0])
+    assert not any(runner.reads_session_captions(c) for c in runner.COMMANDS["captions"][:-1])
+    # The failed Qwen session reached its evaluation at 3.31 h.
+    assert runner.start_limit(caption_eval) == (3.25 + 0.25) * 3600 > 3.31 * 3600
+    assert runner.start_limit(runner.COMMANDS["retrieval"][0]) == 3.25 * 3600
+
+
+def test_reserve_runs_caption_evaluation_after_budget(monkeypatch, tmp_path):
+    import json
+    import types
+    import zipfile
+
+    source = tmp_path / "input" / "bundle" / "multimodal-visual-rag"
+    (source / "src" / "mmrag").mkdir(parents=True)
+    (source / "pyproject.toml").write_text("")
+    (source.parent / "COMMIT").write_text("abc1234\n")
+    runner = load_runner(
+        monkeypatch,
+        MMRAG_SOURCE=str(tmp_path / "input"),
+        MMRAG_WORK=str(tmp_path / "working"),
+        MMRAG_SCRATCH=str(tmp_path / "temp"),
+        MMRAG_STAGES="captions,generation",
+        MMRAG_GENERATORS="smolvlm_500m",
+        MMRAG_BUDGET_HOURS="1",
+        MMRAG_RESERVE_HOURS="0.25",
+    )
+    (tmp_path / "working").mkdir()
+    calls = []
+
+    def fake_sh(cmd, cwd=None):
+        calls.append(cmd)
+        if cmd[1] == "caption" and "qwen3vl_4b" in cmd[-1]:
+            runner.T_START -= 1.1 * 3600  # past the budget, inside the reserve
+
+    monkeypatch.setattr(runner, "sh", fake_sh)
+    monkeypatch.setattr(
+        runner.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout="pkg==1.0\n")
+    )
+    runner.main()
+
+    assert runner.COMMANDS["captions"][-1] in calls
+    assert not any(c[1] == "eval-generation" for c in calls)
+    with zipfile.ZipFile(tmp_path / "working" / "mmrag_results.zip") as z:
+        session = json.loads(z.read("session_t4.json"))
+    status = {s["stage"]: s for s in session["stages"]}
+    assert status["captions"]["status"] == "completed"
+    assert status["generation"]["status"] == "skipped"
