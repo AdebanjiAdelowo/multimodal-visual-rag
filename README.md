@@ -130,6 +130,13 @@ difference was −0.070 [−0.095, −0.047]. The two visual encoders took
 9.0 and 8.9 ms per query, respectively, in the same session with prebuilt
 indexes. See the [Kaggle retrieval tables](results_kaggle_retrieval/SUMMARY.md).
 
+ColQwen2 reached 0.739 nDCG@10, compared with 0.664 for dense OCR and
+0.608 for ColSmol. Its paired gain over dense OCR was +0.075
+[+0.045, +0.103] overall and +0.082 [+0.044, +0.118] on visually grounded
+queries. ColQwen2 outperformed dense OCR on this benchmark, reversing the
+ordering observed for ColSmol. These quality comparisons pair query IDs
+across sessions. See the [ColQwen2 results](results_kaggle_colqwen/SUMMARY.md).
+
 ### Generation
 
 SmolVLM-500M (float16, Apple MPS) on 60 answerable questions sampled with a fixed seed, the same 60 with every relevant page withheld, and 30 questions written for a different corpus. Retrieval is the text hybrid; every evidence mode receives the same three pages.

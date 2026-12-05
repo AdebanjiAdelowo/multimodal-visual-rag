@@ -21,7 +21,7 @@ Last updated: 2026-12-04. DONE denotes a verified result in the baseline or Kagg
 | `visual_siglip`, `hybrid_bm25_siglip`, `hybrid_text_siglip`, `hybrid_text_siglip_w025`, `hybrid_text_siglip_rerank` | DONE | same directory; run on 2026-10-10 with lowercased queries |
 | `late_colsmol`, `hybrid_text_colsmol`, `hybrid_text_colsmol_rerank` | DONE | same directory; the page index took 29 minutes to build on MPS (1,139 patch vectors per page, 398 MB on disk) |
 | `visual_clip` | DONE (Kaggle T4) | [12 verified retrieval strategies](../results_kaggle_retrieval/SUMMARY.md) |
-| `late_colqwen2` | PENDING (GPU) | Kaggle stage `retrieval`. |
+| `late_colqwen2` | DONE (Kaggle T4) | [Verified full-corpus run](../results_kaggle_colqwen/SUMMARY.md) |
 
 Commands:
 
@@ -149,3 +149,29 @@ write `/kaggle/working/mmrag_results.zip`.
 |---|---|---:|---|
 | `adebanjiadelowo/mmrag-smol-captions-closeout/1` | SmolVLM captions, BM25 and dense caption evaluation, plus matched OCR and visual baselines | 3,900 s | `e25d6c8c56a17e3da80f26b4e5c2bfb352e128bc2f049fa0d998b41390a614bb` |
 | `adebanjiadelowo/mmrag-colqwen-closeout/1` | ColQwen2 and ColSmol, with TorchAO 0.17.0, using page images and skipping unused OCR and OOD preparation | 2,400 s | `c9b45200a3137c7a11080a2e66e52195a343ee9f8796c6f2789090eb4850a3d6` |
+
+### Recovery and caption retries, 2026-12-05
+
+The 2,400-second ColQwen2 session was cancelled while building the ColSmol
+index (1,024/1,360 pages). Its checkpoint contains a completed ColQwen2
+command and all 215 unique rankings, with verified checksums, source commit,
+model revisions and nDCG@10. The checkpoint was saved at 0.38 hours on two T4s.
+The [paired quality comparisons](../results_kaggle_colqwen/SUMMARY.md) use the
+committed MPS ColSmol and separate Kaggle dense OCR run.
+
+The 3,900-second SmolVLM session was cancelled during captioning. The log shows
+700 of 1,360 pages at 3.7 s/page. The checksum-verified archive contains the
+data-stage checkpoint only, with SHA-256
+`135e8379504edb36fc8a3a90298443c6a5b78872e27f511e4bcfb178782550ea`.
+The caption text was in session scratch and could not be recovered.
+
+Kaggle reported 30.00 GPU quota hours after the refresh. Both caption jobs
+below use source `39b4f17a78a8f31cdaa517a81e62a470e2c2badb`, request
+`NvidiaTeslaT4`, and have a 12,600-second API timeout. Each evaluates its own
+BM25 and dense caption strategies plus matched OCR and SigLIP2 baselines.
+The output is `/kaggle/working/mmrag_results.zip`.
+
+| Session | Runner SHA-256 |
+|---|---|
+| `adebanjiadelowo/mmrag-smol-captions-full/1` | `540aa6297db18413c10c768be8662c3fc4874724f2127b7677cee715b8d4f5c3` |
+| `adebanjiadelowo/mmrag-qwen-captions-full/1` | `abe8b134f39e3de56373ddc34a499187b072d6a4aba01519c63c437d40d2e202` |
