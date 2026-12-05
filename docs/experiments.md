@@ -216,3 +216,11 @@ retrieval is **PENDING**. A retry needs about 3.4 hours of T4 time, which is
 0.34 hours of data preparation, 2.95 hours of captioning and about 0.05 hours
 of evaluation. The API timeout should be at least the budget plus the reserve
 plus that evaluation time, for example 14,400 s with the 3.25-hour budget.
+
+Retry launched 2026-12-05 as `adebanjiadelowo/mmrag-qwen-captions-full/2`. It
+uses dataset source `3cb7c0ffa00bd3bd95b6277d82b11adb6a5e5abf`, whose `src/`
+and `configs/` are identical to those of the runner commit, and the runner from
+`9c18624` with the same session patch as version 1. It requests
+`NvidiaTeslaT4`, with a 3.25-hour budget, a 0.25-hour caption-evaluation
+reserve and a 14,400-second API timeout. Runner SHA-256:
+`ddb7c66ec860d9e4c9382b42b17673114d1db6719ac9c955cf3ff6f6f10bf97c`.
