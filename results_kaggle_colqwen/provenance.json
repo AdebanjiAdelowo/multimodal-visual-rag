@@ -1,0 +1,92 @@
+{
+  "tag": "kaggle_colqwen",
+  "source_commit": "39b4f17a78a8f31cdaa517a81e62a470e2c2badb",
+  "gpus": [
+    "Tesla T4, 15360 MiB",
+    "Tesla T4, 15360 MiB"
+  ],
+  "elapsed_hours": 0.38,
+  "stages": [
+    {
+      "stage": "data",
+      "status": "completed",
+      "commands": [
+        {
+          "command": "mmrag hw",
+          "seconds": 8.1
+        },
+        {
+          "command": "mmrag fetch-vidore --domain computer_science --drop-raw",
+          "seconds": 196.2
+        }
+      ],
+      "failed_commands": [],
+      "skipped_commands": [],
+      "seconds": 206.2
+    },
+    {
+      "stage": "retrieval",
+      "status": "partial",
+      "commands": [
+        {
+          "command": "mmrag eval-retrieval -c data/processed/vidore_v3_computer_science --out results_kaggle_colqwen/retrieval --runs artifacts/runs_kaggle_colqwen/retrieval configs/retrieval/late_colqwen2.yaml",
+          "seconds": 1118.4
+        }
+      ],
+      "failed_commands": [],
+      "skipped_commands": [],
+      "seconds": null
+    }
+  ],
+  "n_queries": "60",
+  "n_ood": "30",
+  "generation_retrieval": "configs/retrieval/hybrid_text.yaml",
+  "model_revisions": {
+    "vidore/colqwen2-base": "9fe8a713422a7cb4ef79ca77a09b381ee2243101",
+    "vidore/colqwen2-v1.0": "2b6ac8fb37f46a49e4841e599583d00ae8a20117"
+  },
+  "corpus": {
+    "dataset": "vidore/vidore_v3_computer_science",
+    "revision": "d5cc75883d92e294f0c0fc2662551c9708a06ebc",
+    "dataset_license": "CC-BY-4.0",
+    "citation": "Loison et al., ViDoRe V3, arXiv:2601.08620",
+    "language_filter": "english",
+    "image_max_side": 1600,
+    "jpeg_quality": 88,
+    "n_pages": 1360,
+    "n_queries": 215,
+    "n_qrels": 1049,
+    "documents": [
+      {
+        "doc_id": "Introduction_to_Computer_Science",
+        "url": "https://openstax.org/details/books/introduction-computer-science",
+        "doc_type": "textbook",
+        "doc_year": 2024,
+        "license": "Textbook content produced by OpenStax is licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0)."
+      },
+      {
+        "doc_id": "Introduction_to_Python_Programming",
+        "url": "https://openstax.org/details/books/introduction-python-programming",
+        "doc_type": "textbook",
+        "doc_year": 2024,
+        "license": "Textbook content produced by OpenStax is licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0)."
+      }
+    ]
+  },
+  "caption_coverage": {},
+  "kaggle_kernel": "adebanjiadelowo/mmrag-colqwen-closeout/1",
+  "archive_sha256": "8d7934d5bb09ce4ece985449d70e7ca36f9a578b0a8cd12ec1f1cf14d05cf1e1",
+  "terminal_status": "CANCEL_ACKNOWLEDGED",
+  "timeout_seconds": 2400,
+  "completed_strategies": [
+    "late_colqwen2"
+  ],
+  "interrupted_strategies": [
+    "late_colsmol"
+  ],
+  "comparison_baselines": {
+    "late_colsmol": "committed MPS baseline",
+    "dense_ocr": "mmrag-retrieval-closeout/2"
+  },
+  "torchao": "0.17.0"
+}
