@@ -246,3 +246,10 @@ The runner also archives each finished caption file under `captions/` in
 `mmrag_results.zip`, so captioning work survives any later failure in the
 session. Captions are imported into the Git-ignored corpus directory and are
 not committed (see [data handling](datasets.md#data-handling)).
+
+Version 3 launched 2026-12-06. It uses the same dataset source (`3cb7c0f`,
+with `src/`, `configs/` and `pyproject.toml` identical to the runner commit) and
+the runner from `ea3cbc9` with the same session patch. It requests
+`NvidiaTeslaT4`, with a 3.25-hour budget, caption evaluation exempt from the
+budget, caption archiving and a 15,600-second API timeout. Runner SHA-256:
+`c075b974886b24ff41b383f05b31666acde696b1e0d1e610f7e0de6800d2f128`.
