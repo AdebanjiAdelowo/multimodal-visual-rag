@@ -10,8 +10,10 @@ benchmark from Hugging Face, runs the selected stages and writes
 /kaggle/working/mmrag_results.zip after every stage, so a session that times
 out still leaves an archive of what finished. The archive holds metric JSON
 files and per-query records (rankings, model outputs, and the benchmark's
-CC-BY-4.0 questions and reference answers). It never contains page images or
-page text.
+CC-BY-4.0 questions and reference answers) and, once a captioner has finished,
+its captions under captions/, so the captioning work survives any later failure.
+It never contains page images, OCR text or parser text. Captions are imported
+into the Git-ignored data/ tree and are never committed.
 
 Results are written under results_<tag>/ and artifacts/runs_<tag>/ (tag "t4" by
 default), never under results/, so unpacking the archive over the repository
@@ -25,8 +27,8 @@ Environment overrides (all optional):
   MMRAG_TAG         suffix of the result directories (default t4)
   MMRAG_BUDGET_HOURS  wall-clock budget; commands that would start after it are
                       skipped and recorded, so the session ends cleanly (default 10.5)
-  MMRAG_RESERVE_HOURS extra start window for caption evaluations, whose input
-                      captions are not archived (default 0.25)
+                      Caption evaluations are exempt: their input captions are not
+                      archived, so skipping them would discard the captioning work.
 """
 
 from __future__ import annotations
@@ -51,10 +53,6 @@ GENERATORS = [
 ]
 TAG = os.environ.get("MMRAG_TAG", "t4")
 BUDGET_S = float(os.environ.get("MMRAG_BUDGET_HOURS", "10.5")) * 3600
-# Caption text stays in session scratch and is not archived, so an evaluation that
-# reads it is the only way captions leave the session. Such a command may still start
-# within this reserve after the budget; set the session timeout to cover it.
-RESERVE_S = float(os.environ.get("MMRAG_RESERVE_HOURS", "0.25")) * 3600
 T_START = time.time()
 # Scratch space for the source copy, the benchmark and model weights. On Kaggle it is
 # outside /kaggle/working, so page images and page text never enter the notebook output.
@@ -202,8 +200,14 @@ def reads_session_captions(cmd: list[str]) -> bool:
 
 
 def start_limit(cmd: list[str]) -> float:
-    """Elapsed seconds after which the command is skipped rather than started."""
-    return BUDGET_S + (RESERVE_S if reads_session_captions(cmd) else 0.0)
+    """Elapsed seconds after which the command is skipped rather than started.
+
+    Caption text stays in session scratch and is not archived, so an evaluation that
+    reads it is the only way captions leave the session. It always starts; the session
+    timeout must leave room for it (about 5 minutes on a T4). The captions are also
+    archived, so a failed evaluation can be repeated elsewhere.
+    """
+    return float("inf") if reads_session_captions(cmd) else BUDGET_S
 
 
 def sh(cmd: list[str], cwd: Path | None = None) -> None:
@@ -315,7 +319,7 @@ def model_revisions() -> dict[str, str]:
 
 
 def caption_coverage(repo: Path) -> dict[str, dict]:
-    """Record caption coverage without archiving the caption text."""
+    """Record caption coverage for the session record."""
     coverage = {}
     for model in ("smolvlm_500m", "qwen3vl_4b"):
         path = repo / CORPUS / "text" / f"caption_{model}.jsonl"
@@ -333,6 +337,16 @@ def caption_coverage(repo: Path) -> dict[str, dict]:
     return coverage
 
 
+def archive_captions(repo: Path, out: Path) -> None:
+    """Copy finished caption files (and their metadata) into the archive."""
+    for model in ("smolvlm_500m", "qwen3vl_4b"):
+        for suffix in (".jsonl", ".meta.json"):
+            path = repo / CORPUS / "text" / f"caption_{model}{suffix}"
+            if path.is_file():
+                (out / "captions").mkdir(exist_ok=True)
+                shutil.copy2(path, out / "captions" / path.name)
+
+
 def write_archive(repo: Path, log: list[dict], commit: str, gpu_info: list[str]) -> str:
     """Compile the report and zip everything produced so far. Called after every command."""
     out = WORK / "mmrag_results"
@@ -344,6 +358,7 @@ def write_archive(repo: Path, log: list[dict], commit: str, gpu_info: list[str])
         shutil.copytree(repo / RESULTS, out / RESULTS)
     if (repo / RUNS).exists():
         shutil.copytree(repo / RUNS, out / RUNS)
+    archive_captions(repo, out)
     freeze = subprocess.run(
         [sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True
     ).stdout.splitlines()

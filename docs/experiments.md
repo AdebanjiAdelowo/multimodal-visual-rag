@@ -224,3 +224,25 @@ and `configs/` are identical to those of the runner commit, and the runner from
 `NvidiaTeslaT4`, with a 3.25-hour budget, a 0.25-hour caption-evaluation
 reserve and a 14,400-second API timeout. Runner SHA-256:
 `ddb7c66ec860d9e4c9382b42b17673114d1db6719ac9c955cf3ff6f6f10bf97c`.
+
+Version 2 reached Kaggle `COMPLETE` but produced no retrieval results either.
+Captioning ran at 8.8 s per page instead of 7.7 and took 12,116.1 s, so the
+caption evaluation was due to start at 3.71 hours. That was past the 3.5-hour
+budget plus reserve, and it was skipped. The 14,400-second timeout would have
+left room for it. The archive (SHA-256
+`29e4b02a3e56993bf55742fba0933985708cd3c82b382d65792e3601420988c7`) holds
+only the session record. The caption file hash is identical to version 1
+(`af48817b…`), so Qwen3-VL-4B captioning is byte-for-byte deterministic
+across sessions at this model revision (`ebb281ec`).
+
+A fixed reserve cannot absorb this variation in captioning speed. The runner
+now exempts caption evaluations from the budget altogether, so only the
+session timeout limits them. Qwen3-VL-4B caption retrieval remains
+**PENDING**. A retry needs a timeout of at least about 13,800 s (setup, 1,223 s
+of data preparation, up to 12,000 s of captioning and about 300 s of
+evaluation). 15,600 s allows a margin.
+
+The runner also archives each finished caption file under `captions/` in
+`mmrag_results.zip`, so captioning work survives any later failure in the
+session. Captions are imported into the Git-ignored corpus directory and are
+not committed (see [data handling](datasets.md#data-handling)).

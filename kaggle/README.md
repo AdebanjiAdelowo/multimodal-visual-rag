@@ -44,8 +44,7 @@ No credentials are required inside the job: the benchmark and all models are pub
 | `MMRAG_N_QUERIES` | `60` | answerable questions per generator; `0` uses all 215 |
 | `MMRAG_N_OOD` | `30` | out-of-domain questions |
 | `MMRAG_TAG` | `t4` | suffix of the output directories |
-| `MMRAG_BUDGET_HOURS` | `10.5` | no new command starts after this much wall-clock time |
-| `MMRAG_RESERVE_HOURS` | `0.25` | caption evaluations may still start this long after the budget, because the captions they read are not archived |
+| `MMRAG_BUDGET_HOURS` | `10.5` | no new command starts after this much wall-clock time, except caption evaluations, whose input captions are not archived; leave the session timeout room for them |
 
 The defaults reproduce the local protocol (60 answerable questions, 30 out-of-domain questions, seed 13, text-hybrid retrieval), so every generator on every machine answers exactly the same examples and can be compared pairwise. With the defaults each generator produces 600 answers.
 
@@ -57,10 +56,19 @@ A batch job takes its settings from the defaults above, since a script kernel ha
 
 - `results_t4/`: metric JSON files and `SUMMARY.md`;
 - `artifacts/runs_t4/`: per-query records;
+- `captions/`: `caption_<model>.jsonl` for every captioner that finished, so the captions survive a later failure in the session;
 - `session_t4.json`: source commit, stage status and durations, failed and skipped commands, the protocol settings, the commit of every model used and the installed package versions;
 - `SHA256SUMS`: a checksum for every file in the archive.
 
-The source copy, the benchmark and the model weights live in `/kaggle/temp`, so the notebook output holds only the archive. It contains no page images and no page text. The per-query generation records do contain the benchmark's questions and reference answers, which are CC-BY-4.0.
+The source copy, the benchmark and the model weights live in `/kaggle/temp`, so the notebook output holds only the archive. It contains no page images, OCR text or parser text. It does contain model-written captions of the pages, and the per-query generation records contain the benchmark's questions and reference answers. The benchmark pages and questions are CC-BY-4.0, and the archive is private notebook output.
+
+Captions are imported into the Git-ignored corpus directory and are never committed:
+
+```bash
+cp unpacked/captions/caption_* data/processed/vidore_v3_computer_science/text/
+```
+
+Retrieval can then be repeated locally on CPU without regenerating them.
 
 Retrieve and verify:
 
