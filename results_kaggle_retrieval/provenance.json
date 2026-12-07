@@ -1,0 +1,79 @@
+{
+  "tag": "kaggle_retrieval",
+  "source_commit": "5d5693f0390f5cbd3b391deb6e8fba59d08738f6",
+  "elapsed_hours": 0.48,
+  "stages": [
+    {
+      "stage": "data",
+      "status": "completed",
+      "commands": [
+        {
+          "command": "mmrag hw",
+          "seconds": 9.9
+        },
+        {
+          "command": "mmrag fetch-vidore --domain computer_science --drop-raw",
+          "seconds": 195.6
+        },
+        {
+          "command": "mmrag ocr -c data/processed/vidore_v3_computer_science --workers 4",
+          "seconds": 1030.5
+        },
+        {
+          "command": "mmrag fetch-ood -c data/processed/vidore_v3_computer_science",
+          "seconds": 2.1
+        }
+      ],
+      "failed_commands": [],
+      "skipped_commands": [],
+      "seconds": 1241.9
+    },
+    {
+      "stage": "retrieval",
+      "status": "completed",
+      "commands": [
+        {
+          "command": "mmrag eval-retrieval -c data/processed/vidore_v3_computer_science --out results_kaggle_retrieval/retrieval --runs artifacts/runs_kaggle_retrieval/retrieval configs/retrieval/bm25_ocr.yaml configs/retrieval/dense_ocr.yaml configs/retrieval/visual_siglip.yaml configs/retrieval/visual_clip.yaml",
+          "seconds": 165.5
+        },
+        {
+          "command": "mmrag eval-retrieval -c data/processed/vidore_v3_computer_science --out results_kaggle_retrieval/retrieval --runs artifacts/runs_kaggle_retrieval/retrieval configs/retrieval/late_colsmol.yaml configs/retrieval/late_colqwen2.yaml",
+          "seconds": 62.4
+        },
+        {
+          "command": "mmrag eval-retrieval -c data/processed/vidore_v3_computer_science --out results_kaggle_retrieval/retrieval --runs artifacts/runs_kaggle_retrieval/retrieval configs/retrieval/bm25_parser.yaml configs/retrieval/dense_parser.yaml configs/retrieval/hybrid_text.yaml configs/retrieval/hybrid_bm25_siglip.yaml configs/retrieval/hybrid_text_siglip.yaml configs/retrieval/hybrid_text_siglip_w025.yaml configs/retrieval/hybrid_text_colsmol.yaml configs/retrieval/hybrid_text_rerank.yaml configs/retrieval/hybrid_text_siglip_rerank.yaml configs/retrieval/hybrid_text_colsmol_rerank.yaml",
+          "seconds": 200.4
+        }
+      ],
+      "failed_commands": [],
+      "skipped_commands": [],
+      "seconds": 432.4
+    }
+  ],
+  "n_queries": "60",
+  "n_ood": "30",
+  "generation_retrieval": "configs/retrieval/hybrid_text.yaml",
+  "model_revisions": {
+    "BAAI/bge-small-en-v1.5": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "cross-encoder/ms-marco-MiniLM-L6-v2": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+    "google/siglip2-base-patch16-224": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
+    "openai/clip-vit-base-patch32": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+    "vidore/ColSmolVLM-Instruct-256M-base": "99ca96f1f6b95b3a69e6abef74a2416cb738fed0",
+    "vidore/colSmol-256M": "c79b633e17e060cc109b11aa2bf92a1517d3bd6f",
+    "vidore/colqwen2-base": "9fe8a713422a7cb4ef79ca77a09b381ee2243101",
+    "vidore/colqwen2-v1.0": "2b6ac8fb37f46a49e4841e599583d00ae8a20117"
+  },
+  "kaggle_kernel": "adebanjiadelowo/mmrag-retrieval-closeout/2",
+  "archive_sha256": "ae6d93d287f19a22e5b1d3026205255d3b6e37ca0384a3980ddc236c0fc6f24d",
+  "gpus": [
+    "Tesla T4, 15360 MiB",
+    "Tesla T4, 15360 MiB"
+  ],
+  "observed_skips": [
+    "late_colsmol",
+    "late_colqwen2",
+    "hybrid_text_colsmol",
+    "hybrid_text_colsmol_rerank"
+  ],
+  "skip_reason": "Installed TorchAO 0.10.0 incompatible with Transformers, which requires >0.16.0."
+}

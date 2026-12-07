@@ -1,10 +1,49 @@
-# Session handoff (updated 2026-10-25; original checkpoint 2026-10-20)
+# Session handoff (updated 2026-11-08; original checkpoint 2026-10-20)
 
 Read this first, then `docs/COLAB_HANDOFF.md` (full detail on Colab work) and
 `docs/IMPLEMENTATION_STATUS.md` (status by area). Facts marked **verified** were run or
 checked in this session; everything else is labelled as an estimate or a plan.
 
-## Latest update: 2026-10-25
+## Latest update: 2026-11-08
+
+Full offline CPU NLI rescoring completed and verified for all 1,080 responses.
+The runtime loader fix is at `b00d727` and passed 84 offline tests and Ruff.
+The verified scores are in
+`artifacts/re-evaluation/interleaved-v2-runtimefix-2026-11-07/scores-full/`.
+See [protocol and comparison](PARSER_V2_PROTOCOL.md) and
+[aggregate results](../results/analysis/parser_v2_full_rescore.json).
+The next analysis priority is independent adjudication of mixed refusals and
+cases where the evidence and NLI scores disagree.
+
+## Previous update: 2026-10-29
+
+Parser-v2 preparation verified: implementation `bbaf4c5`, clean-tree snapshot
+`artifacts/re-evaluation/interleaved-v2/`, 1,080 saved responses, 29 changed parse
+or status records (17 SmolVLM / 12 Qwen). Separate lexical-only scoring is complete;
+full CPU NLI scoring remains pending. Checksums, immutable generation data and all
+source hashes verified. 83 offline tests and Ruff pass. Aggregate sensitivity and
+implementation hashes: results/analysis/parser_v2_preparation.json.
+
+Parser-v2 preparation (2026-10-29): opt-in `interleaved-v2` parser and isolated
+`mmrag.reparse_eval` prepare/score workflow implemented. Regression tests cover
+interleaved content, code literals, explicit/mixed refusals, input tampering and
+output protection. The legacy production parser and published scores remain
+unchanged. Both models' 1,080 saved responses are the re-evaluation input; the
+separate snapshot is `artifacts/re-evaluation/interleaved-v2/`. Model-free lexical
+validation is separate from full NLI scoring, which remains pending. Exact commands,
+refusal semantics and recovery are in PARSER_V2_PROTOCOL.md. No GPU rerun is needed.
+
+
+Diagnostic audit completed (2026-10-29): 27 saved responses reviewed (24 targeted
+questions plus three parser follow-ups), with eight decisive source images inspected.
+See QWEN3VL_2B_FAILURE_AUDIT.md and results/analysis/qwen3vl_2b_failure_audit.json.
+Findings include four responses whose content after citations is dropped by parsing,
+residual answer evidence after annotated-gold removal, and low-NLI supported answers.
+No parser or metric changes, GPU runs or rescoring were performed. Next: define
+parser/refusal semantics with regression tests and plan a versioned re-evaluation;
+ColQwen2 remains the next GPU candidate. Do not rerun completed generation.
+
+## Previous update: 2026-10-25
 
 The owner ran the memory check and full Qwen3-VL-2B experiment. Both downloaded
 archives are imported under `colab_outputs/`, with originals retained under

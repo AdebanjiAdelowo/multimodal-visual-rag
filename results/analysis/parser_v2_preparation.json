@@ -1,0 +1,417 @@
+{
+  "protocol": "interleaved-v2",
+  "stage": "prepared_and_lexical_validated_full_nli_pending",
+  "implementation_commit": "bbaf4c5f07a4afc949167f6bdc21dd7087f3cbf0",
+  "snapshot": "artifacts/re-evaluation/interleaved-v2",
+  "snapshot_manifest_sha256": "2e8a08f93ab0a4f94089eea63ce2320118970b68f3b2842fccc200630a0cb881",
+  "lexical_manifest_sha256": "975f6434579172dc815a9584e0423a1b16b5fffe33b1c48511d7d4df9d479cca",
+  "code_sha256": {
+    "src/mmrag/reparse_eval.py": "bac0b122eef266bd6c6566c68b5e1ed0931753bea2da832e244e51bfd33d8f06",
+    "src/mmrag/generate/parser_v2.py": "f054942c74f1a7172bea500dbe6c571ec471d30ef9f6b635acd8e0cbf2a9f1d3",
+    "src/mmrag/eval/generation_eval.py": "b806c4668aff48aa78748fb822eac58e7cdc33d26e4baa2f26fcbda4283d80e7",
+    "src/mmrag/eval/generation_metrics.py": "364d92a72df726bafce798118e3278a82371ab177072e56940fadf3a90906cb4"
+  },
+  "corpus_fingerprint": "ed29ca4d367565dd",
+  "record_counts": {
+    "smolvlm_500m_closed_book": 90,
+    "smolvlm_500m_text_rag": 150,
+    "smolvlm_500m_image_rag": 150,
+    "smolvlm_500m_image_text_rag": 150,
+    "qwen3vl_2b_closed_book": 90,
+    "qwen3vl_2b_text_rag": 150,
+    "qwen3vl_2b_image_rag": 150,
+    "qwen3vl_2b_image_text_rag": 150
+  },
+  "changed_records": 29,
+  "changes_per_system": {
+    "smolvlm_500m_closed_book": 7,
+    "smolvlm_500m_text_rag": 3,
+    "smolvlm_500m_image_rag": 5,
+    "smolvlm_500m_image_text_rag": 2,
+    "qwen3vl_2b_text_rag": 4,
+    "qwen3vl_2b_image_rag": 5,
+    "qwen3vl_2b_image_text_rag": 3
+  },
+  "response_status_counts": {
+    "smolvlm_500m_closed_book": {
+      "answered": 63,
+      "partial_refusal": 7,
+      "abstained": 20
+    },
+    "smolvlm_500m_text_rag": {
+      "answered": 146,
+      "abstained": 4
+    },
+    "smolvlm_500m_image_rag": {
+      "answered": 149,
+      "abstained": 1
+    },
+    "smolvlm_500m_image_text_rag": {
+      "answered": 150
+    },
+    "qwen3vl_2b_closed_book": {
+      "answered": 76,
+      "abstained": 14
+    },
+    "qwen3vl_2b_text_rag": {
+      "answered": 113,
+      "abstained": 36,
+      "partial_refusal": 1
+    },
+    "qwen3vl_2b_image_rag": {
+      "answered": 103,
+      "abstained": 44,
+      "partial_refusal": 3
+    },
+    "qwen3vl_2b_image_text_rag": {
+      "answered": 113,
+      "abstained": 34,
+      "partial_refusal": 3
+    }
+  },
+  "changed_fields_counts": {
+    "text": 23,
+    "abstained": 7,
+    "cited_labels": 1,
+    "cited_page_ids": 1
+  },
+  "changed_record_ids": [
+    {
+      "system": "smolvlm_500m_closed_book",
+      "key": "answerable|computer_science-q26",
+      "changed_fields": [
+        "text",
+        "abstained"
+      ],
+      "status": "partial_refusal",
+      "flags": [
+        "unclosed_code_fence"
+      ]
+    },
+    {
+      "system": "smolvlm_500m_closed_book",
+      "key": "answerable|computer_science-q56",
+      "changed_fields": [
+        "text",
+        "abstained"
+      ],
+      "status": "partial_refusal",
+      "flags": []
+    },
+    {
+      "system": "smolvlm_500m_closed_book",
+      "key": "answerable|computer_science-q168",
+      "changed_fields": [
+        "text",
+        "abstained"
+      ],
+      "status": "partial_refusal",
+      "flags": []
+    },
+    {
+      "system": "smolvlm_500m_closed_book",
+      "key": "answerable|computer_science-q172",
+      "changed_fields": [
+        "text",
+        "abstained"
+      ],
+      "status": "partial_refusal",
+      "flags": []
+    },
+    {
+      "system": "smolvlm_500m_closed_book",
+      "key": "answerable|computer_science-q1191",
+      "changed_fields": [],
+      "status": "partial_refusal",
+      "flags": []
+    },
+    {
+      "system": "smolvlm_500m_closed_book",
+      "key": "out_of_domain|hr-q118",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "partial_refusal",
+      "flags": [
+        "refusal_phrase_in_prose"
+      ]
+    },
+    {
+      "system": "smolvlm_500m_closed_book",
+      "key": "out_of_domain|hr-q119",
+      "changed_fields": [
+        "text",
+        "abstained"
+      ],
+      "status": "partial_refusal",
+      "flags": []
+    },
+    {
+      "system": "smolvlm_500m_text_rag",
+      "key": "answerable|computer_science-q42",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "answered",
+      "flags": [
+        "multiple_answer_blocks"
+      ]
+    },
+    {
+      "system": "smolvlm_500m_text_rag",
+      "key": "answerable|computer_science-q171",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "answered",
+      "flags": []
+    },
+    {
+      "system": "smolvlm_500m_text_rag",
+      "key": "out_of_domain|hr-q249",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "answered",
+      "flags": []
+    },
+    {
+      "system": "smolvlm_500m_image_rag",
+      "key": "answerable|computer_science-q81",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "answered",
+      "flags": []
+    },
+    {
+      "system": "smolvlm_500m_image_rag",
+      "key": "answerable|computer_science-q162",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "answered",
+      "flags": []
+    },
+    {
+      "system": "smolvlm_500m_image_rag",
+      "key": "missing_evidence|computer_science-q162",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "answered",
+      "flags": []
+    },
+    {
+      "system": "smolvlm_500m_image_rag",
+      "key": "answerable|computer_science-q173",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "answered",
+      "flags": []
+    },
+    {
+      "system": "smolvlm_500m_image_rag",
+      "key": "out_of_domain|hr-q288",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "answered",
+      "flags": []
+    },
+    {
+      "system": "smolvlm_500m_image_text_rag",
+      "key": "missing_evidence|computer_science-q147",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "answered",
+      "flags": []
+    },
+    {
+      "system": "smolvlm_500m_image_text_rag",
+      "key": "answerable|computer_science-q1183",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "answered",
+      "flags": []
+    },
+    {
+      "system": "qwen3vl_2b_text_rag",
+      "key": "answerable|computer_science-q48",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "answered",
+      "flags": [
+        "inline_citation_field"
+      ]
+    },
+    {
+      "system": "qwen3vl_2b_text_rag",
+      "key": "answerable|computer_science-q1182",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "partial_refusal",
+      "flags": [
+        "content_after_citations"
+      ]
+    },
+    {
+      "system": "qwen3vl_2b_text_rag",
+      "key": "answerable|computer_science-q1191",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "answered",
+      "flags": [
+        "content_after_citations",
+        "multiple_citation_blocks"
+      ]
+    },
+    {
+      "system": "qwen3vl_2b_text_rag",
+      "key": "missing_evidence|computer_science-q1191",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "answered",
+      "flags": [
+        "multiple_answer_blocks",
+        "multiple_citation_blocks"
+      ]
+    },
+    {
+      "system": "qwen3vl_2b_image_rag",
+      "key": "missing_evidence|computer_science-q1182",
+      "changed_fields": [
+        "text",
+        "abstained"
+      ],
+      "status": "partial_refusal",
+      "flags": [
+        "refusal_token_in_prose"
+      ]
+    },
+    {
+      "system": "qwen3vl_2b_image_rag",
+      "key": "answerable|computer_science-q1191",
+      "changed_fields": [
+        "text"
+      ],
+      "status": "answered",
+      "flags": [
+        "content_after_citations"
+      ]
+    },
+    {
+      "system": "qwen3vl_2b_image_rag",
+      "key": "missing_evidence|computer_science-q1191",
+      "changed_fields": [],
+      "status": "partial_refusal",
+      "flags": [
+        "refusal_in_citation_field"
+      ]
+    },
+    {
+      "system": "qwen3vl_2b_image_rag",
+      "key": "answerable|computer_science-q1192",
+      "changed_fields": [
+        "cited_labels",
+        "cited_page_ids"
+      ],
+      "status": "answered",
+      "flags": []
+    },
+    {
+      "system": "qwen3vl_2b_image_rag",
+      "key": "out_of_domain|hr-q66",
+      "changed_fields": [],
+      "status": "partial_refusal",
+      "flags": [
+        "refusal_in_citation_field"
+      ]
+    },
+    {
+      "system": "qwen3vl_2b_image_text_rag",
+      "key": "answerable|computer_science-q156",
+      "changed_fields": [],
+      "status": "partial_refusal",
+      "flags": [
+        "refusal_in_citation_field"
+      ]
+    },
+    {
+      "system": "qwen3vl_2b_image_text_rag",
+      "key": "missing_evidence|computer_science-q156",
+      "changed_fields": [],
+      "status": "partial_refusal",
+      "flags": [
+        "refusal_in_citation_field"
+      ]
+    },
+    {
+      "system": "qwen3vl_2b_image_text_rag",
+      "key": "answerable|computer_science-q1182",
+      "changed_fields": [
+        "text",
+        "abstained"
+      ],
+      "status": "partial_refusal",
+      "flags": [
+        "refusal_token_in_prose"
+      ]
+    }
+  ],
+  "lexical_sensitivity": {
+    "smolvlm_500m_closed_book": {
+      "legacy_token_f1": 0.2507399241051124,
+      "v2_token_f1": 0.26797593515819135,
+      "delta": 0.017236011053078926
+    },
+    "smolvlm_500m_text_rag": {
+      "legacy_token_f1": 0.343347664320829,
+      "v2_token_f1": 0.3566344903096857,
+      "delta": 0.013286825988856665
+    },
+    "smolvlm_500m_image_rag": {
+      "legacy_token_f1": 0.29929006540910996,
+      "v2_token_f1": 0.2991853995531708,
+      "delta": -0.00010466585593915667
+    },
+    "smolvlm_500m_image_text_rag": {
+      "legacy_token_f1": 0.2897951307312519,
+      "v2_token_f1": 0.2922094135472389,
+      "delta": 0.00241428281598699
+    },
+    "qwen3vl_2b_closed_book": {
+      "legacy_token_f1": 0.3422189597725263,
+      "v2_token_f1": 0.3422189597725263,
+      "delta": 0.0
+    },
+    "qwen3vl_2b_text_rag": {
+      "legacy_token_f1": 0.3948386887406479,
+      "v2_token_f1": 0.39323773067576623,
+      "delta": -0.0016009580648816968
+    },
+    "qwen3vl_2b_image_rag": {
+      "legacy_token_f1": 0.3531509363588122,
+      "v2_token_f1": 0.34975350046137627,
+      "delta": -0.0033974358974359076
+    },
+    "qwen3vl_2b_image_text_rag": {
+      "legacy_token_f1": 0.3904123502257185,
+      "v2_token_f1": 0.39724995706332533,
+      "delta": 0.006837606837606813
+    }
+  },
+  "limitations": [
+    "Post hoc parser sensitivity analysis, not new model inference or improved model capability.",
+    "Partial refusal is structural marker-plus-content, not independent semantic adjudication.",
+    "Original v1 parser, scores, corpus, questions and generation metadata preserved.",
+    "No NLI metrics were computed in this validation; full CPU stage remains pending."
+  ]
+}

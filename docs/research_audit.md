@@ -8,10 +8,10 @@ This document states, for each research question, what the repository can and ca
 |---|---|---|
 | RQ1 image-text vs text-only retrieval on visual questions | Text, single-vector visual and late-interaction visual retrieval evaluated on the full corpus with a visual / text-only split. ColQwen2 pending (GPU). | On this corpus, visual retrieval does not beat OCR-based retrieval on visually grounded questions: ColSmol-256M 0.572 vs dense OCR 0.630 nDCG@10 (-0.057 [-0.111, -0.010]). The claim is limited to small visual retrievers and born-digital pages. |
 | RQ2 OCR vs captions vs visual embeddings | OCR (two text sources), SigLIP2 and ColSmol evaluated. Captions pending (GPU). | Tesseract text equals parser text for BM25. One 224 px vector per page is far below patch-level late interaction (0.094 vs 0.608). Nothing yet about captions. |
-| RQ3 hybrid retrieval | Text hybrid and three multimodal hybrids evaluated; answer correctness measured for one generator with text-hybrid retrieval only. | BM25 + dense improves on dense (+0.026, p = 0.046 uncorrected). Adding ColSmol is neutral (+0.007 [-0.011, +0.024]); adding SigLIP2 is harmful. No claim yet that hybrid retrieval changes answer correctness: generation has not been run with a second retrieval strategy. |
+| RQ3 hybrid retrieval | Text hybrid and three multimodal hybrids evaluated; answer correctness measured for SmolVLM-500M and Qwen3-VL-2B with frozen text-hybrid retrieval only. | BM25 + dense improves on dense (+0.026, p = 0.046 uncorrected). Adding ColSmol is neutral (+0.007 [-0.011, +0.024]); adding SigLIP2 is harmful. No claim yet that hybrid retrieval changes answer correctness: generation has not been run with a second retrieval strategy. |
 | RQ4 reranking | Evaluated on the text hybrid, the SigLIP hybrid and the ColSmol hybrid. | No gain on a strong first stage (+0.001 and -0.001) at about 20 times the latency; a large gain (+0.135) on a first stage damaged by a weak component. |
-| RQ5 unsupported questions | SmolVLM-500M under three evidence conditions (60 / 60 / 30 examples). Larger models pending (GPU). | A 0.5 B model abstains on 0 to 2% of questions whose evidence was withheld and cites a page in at most 10% of answers. Whether larger models behave differently is open. |
-| RQ6 local vs GPU trade-off | Local latency and memory for all retrieval strategies (one session) and for SmolVLM-500M generation. GPU runs pending. | Local figures only. No comparison yet. |
+| RQ5 unsupported questions | SmolVLM-500M and Qwen3-VL-2B under three evidence conditions (60 / 60 / 30 examples). | Qwen abstains on 25–28/30 out-of-domain queries in RAG modes, versus 0–3/30 for SmolVLM. Missing-gold abstention is harder to interpret: the diagnostic audit finds residual answer evidence on some non-gold pages. Citation frequency improves, but support and correctness remain separate. |
+| RQ6 local vs GPU trade-off | Local retrieval and SmolVLM timings; completed 540-generation Qwen3-VL-2B T4 run. | Measured T4 runtime 52 minutes, peak allocated 7.30 GiB / reserved 14.28 GiB. Hardware, model family and tokenizer change together; no controlled hardware-only latency or pure scaling claim. |
 
 ## Threats to validity
 
@@ -51,3 +51,20 @@ This document states, for each research question, what the repository can and ca
 - Each result file embeds the full strategy configuration and a hardware summary.
 - Sampling and bootstrap seeds are fixed. Decoding is greedy.
 - Model revisions are not pinned; results may change if model repositories are updated.
+
+## Diagnostic answer audit (2026-10-29)
+
+[27 saved responses were inspected](QWEN3VL_2B_FAILURE_AUDIT.md): 24 targeted cases
+and three parser follow-ups. The audit separates generator mistakes, residual
+answer evidence after gold removal, unsupported/misattributed citations, incomplete
+outputs, and metric disagreements. Four raw responses contain narrative after a
+citation line that the current parser drops; one includes a partial refusal.
+This is an assistant review with no independent adjudication, not an error-rate
+estimate. The original parser and published metrics are unchanged. Version and
+review any future reparse/rescore; preserve the original comparison.
+
+The subsequent [parser-v2 protocol](PARSER_V2_PROTOCOL.md) provides an opt-in
+structural parser and separate re-evaluation workflow for both models. It preserves
+mixed-response text and records partial refusals separately from full abstention.
+This is a post hoc sensitivity analysis: the legacy parser and original results
+are retained, and NLI recalibration/dataset relabeling are out of scope.

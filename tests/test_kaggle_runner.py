@@ -99,3 +99,83 @@ def test_dry_run_writes_verifiable_archive_and_respects_budget(monkeypatch, tmp_
     assert status["generation"]["status"] == "partial"
     assert len(status["generation"]["skipped_commands"]) == 1
     assert not (tmp_path / "working" / "multimodal-visual-rag").exists()  # no pages in the output
+
+
+def test_caption_evaluation_ignores_the_budget(monkeypatch):
+    """Captions are not archived, so skipping their evaluation would discard them."""
+    runner = load_runner(monkeypatch, MMRAG_BUDGET_HOURS="3.25")
+    caption_eval = runner.COMMANDS["captions"][-1]
+    assert runner.reads_session_captions(caption_eval)
+    assert not runner.reads_session_captions(runner.COMMANDS["retrieval"][0])
+    assert not any(runner.reads_session_captions(c) for c in runner.COMMANDS["captions"][:-1])
+    # Both Qwen sessions reached their evaluation late: at 3.31 h and 3.71 h.
+    assert runner.start_limit(caption_eval) > 3.71 * 3600
+    assert runner.start_limit(runner.COMMANDS["retrieval"][0]) == 3.25 * 3600
+
+
+def test_caption_evaluation_runs_after_budget(monkeypatch, tmp_path):
+    import json
+    import types
+    import zipfile
+
+    source = tmp_path / "input" / "bundle" / "multimodal-visual-rag"
+    (source / "src" / "mmrag").mkdir(parents=True)
+    (source / "pyproject.toml").write_text("")
+    (source.parent / "COMMIT").write_text("abc1234\n")
+    runner = load_runner(
+        monkeypatch,
+        MMRAG_SOURCE=str(tmp_path / "input"),
+        MMRAG_WORK=str(tmp_path / "working"),
+        MMRAG_SCRATCH=str(tmp_path / "temp"),
+        MMRAG_STAGES="captions,generation",
+        MMRAG_GENERATORS="smolvlm_500m",
+        MMRAG_BUDGET_HOURS="1",
+    )
+    (tmp_path / "working").mkdir()
+    calls = []
+
+    repo = tmp_path / "temp" / "multimodal-visual-rag"
+    text = repo / runner.CORPUS / "text"
+
+    def fake_sh(cmd, cwd=None):
+        calls.append(cmd)
+        if cmd[1] == "caption":
+            model = "qwen3vl_4b" if "qwen3vl_4b" in cmd[-1] else "smolvlm_500m"
+            text.mkdir(parents=True, exist_ok=True)
+            (text / f"caption_{model}.jsonl").write_text('{"page_id": "p1", "text": "a chart"}\n')
+            (text / "ocr_tesseract.jsonl").write_text('{"page_id": "p1", "text": "ocr"}\n')
+            if model == "qwen3vl_4b":
+                runner.T_START -= 2 * 3600  # well past the budget
+        if cmd[1] == "eval-retrieval":
+            raise runner.subprocess.CalledProcessError(1, cmd)  # captions must survive this
+
+    monkeypatch.setattr(runner, "sh", fake_sh)
+    monkeypatch.setattr(
+        runner.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout="pkg==1.0\n")
+    )
+    runner.main()
+
+    assert runner.COMMANDS["captions"][-1] in calls
+    assert not any(c[1] == "eval-generation" for c in calls)
+    with zipfile.ZipFile(tmp_path / "working" / "mmrag_results.zip") as z:
+        names = set(z.namelist())
+        session = json.loads(z.read("session_t4.json"))
+        sums = z.read("SHA256SUMS").decode()
+        caption = z.read("captions/caption_qwen3vl_4b.jsonl")
+    assert {"captions/caption_smolvlm_500m.jsonl", "captions/caption_qwen3vl_4b.jsonl"} <= names
+    assert "captions/caption_qwen3vl_4b.jsonl" in sums
+    assert caption == (text / "caption_qwen3vl_4b.jsonl").read_bytes()
+    assert not any("ocr_tesseract" in n for n in names)  # OCR text never leaves the session
+    status = {s["stage"]: s for s in session["stages"]}
+    assert status["captions"]["status"] == "failed"
+    assert len(status["captions"]["failed_commands"]) == 1
+    assert status["generation"]["status"] == "skipped"
+
+
+def test_no_caption_text_in_committed_locations():
+    """Captions come back in Kaggle archives but belong only in the Git-ignored data/ tree."""
+    ignored = {".venv", "data", "artifacts", "uploads", ".git", "build"}
+    for path in ROOT.rglob("caption_*.jsonl"):
+        assert set(path.relative_to(ROOT).parts) & ignored, path
+    gitignore = (ROOT / ".gitignore").read_text().splitlines()
+    assert "/data/" in gitignore and "/artifacts/" in gitignore

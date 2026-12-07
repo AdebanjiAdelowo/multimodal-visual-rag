@@ -1,6 +1,6 @@
 # Implementation status and handoff
 
-Last updated: 2026-10-25. Branch `main`, tracking the private remote `origin` (github.com/AdebanjiAdelowo/multimodal-visual-rag). Last verified remote commit: `fd4b32f` (2026-10-22). See the latest dated entries below and SESSION_HANDOFF.md; older entries describe historical states.
+Last updated: 2026-10-29. Branch `main`, tracking the private remote `origin` (github.com/AdebanjiAdelowo/multimodal-visual-rag). Last verified push: `20a9c1f` (2026-10-27), CI run `40517998996` passed. See the latest dated entries below and SESSION_HANDOFF.md; older entries describe historical states.
 
 Start with [SESSION_HANDOFF.md](SESSION_HANDOFF.md) and [COLAB_HANDOFF.md](COLAB_HANDOFF.md) for current GPU work. [KAGGLE_HANDOFF.md](KAGGLE_HANDOFF.md) records the earlier Kaggle attempts. Per-experiment commands are in [experiments.md](experiments.md); measured numbers are in [../results/SUMMARY.md](../results/SUMMARY.md), generated from result JSON files.
 
@@ -121,3 +121,34 @@ is not uniformly better than SmolVLM. Summary regenerated; paired comparison and
 import audit saved in results/analysis/. 58 offline tests and Ruff pass.
 The full-run reserved VRAM peak was 14.28 GiB, exceeding the memory-check peak;
 one allocator warning was logged, with all records completed.
+
+Diagnostic audit completed (2026-10-29): 27 saved responses reviewed (24 targeted
+questions plus three parser follow-ups), with eight decisive source images inspected.
+See QWEN3VL_2B_FAILURE_AUDIT.md and results/analysis/qwen3vl_2b_failure_audit.json.
+Findings include four responses whose content after citations is dropped by parsing,
+residual answer evidence after annotated-gold removal, and low-NLI supported answers.
+No parser or metric changes, GPU runs or rescoring were performed. Next: define
+parser/refusal semantics with regression tests and plan a versioned re-evaluation;
+ColQwen2 remains the next GPU candidate. Do not rerun completed generation.
+
+Parser-v2 preparation (2026-10-29): opt-in `interleaved-v2` parser and isolated
+`mmrag.reparse_eval` prepare/score workflow implemented. Regression tests cover
+interleaved content, code literals, explicit/mixed refusals, input tampering and
+output protection. The legacy production parser and published scores remain
+unchanged. Both models' 1,080 saved responses are the re-evaluation input; the
+separate snapshot is `artifacts/re-evaluation/interleaved-v2/`. Model-free lexical
+validation preceded the full offline NLI rescore. Exact commands,
+refusal semantics and recovery are in PARSER_V2_PROTOCOL.md. No GPU rerun is needed.
+
+Parser-v2 preparation verified: implementation `bbaf4c5`, clean-tree snapshot
+`artifacts/re-evaluation/interleaved-v2/`, 1,080 saved responses, 29 changed parse
+or status records (17 SmolVLM / 12 Qwen). Separate lexical-only scoring is complete;
+full CPU NLI scoring is recorded below. Checksums, immutable generation data and all
+source hashes verified. 83 offline tests and Ruff pass. Aggregate sensitivity and
+implementation hashes: results/analysis/parser_v2_preparation.json.
+
+Full parser-v2 NLI rescore completed on 2026-11-08. All eight systems and 1,080
+saved responses passed checksum and provenance checks. The Qwen text and
+image-plus-text ordering on token F1 reverses between parsers, with a paired
+interval spanning zero. See [protocol and comparison](PARSER_V2_PROTOCOL.md)
+and [aggregate results](../results/analysis/parser_v2_full_rescore.json).

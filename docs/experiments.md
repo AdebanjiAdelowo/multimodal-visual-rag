@@ -1,6 +1,6 @@
 # Experiment status
 
-Last updated: 2026-10-11. A row is marked DONE only if its result file is in `results/`.
+Last updated: 2026-12-04. DONE denotes a verified result in the baseline or Kaggle result directories.
 
 `C=data/processed/vidore_v3_computer_science` in all commands. Set `MMRAG_FORCE_IPV4=1` on networks with a broken IPv6 route.
 
@@ -11,7 +11,7 @@ Last updated: 2026-10-11. A row is marked DONE only if its result file is in `re
 | Materialise ViDoRe v3 computer science | DONE | 1,360 pages, 215 English queries, 1,049 qrels, revision `d5cc7588` |
 | Tesseract OCR | DONE | 1,360 pages in 5 min 6 s with 8 workers; 2 pages have no text |
 | Out-of-domain probe queries | DONE | 318 English queries from the ViDoRe v3 HR domain (query text only) |
-| Page captions | PENDING (GPU) | see below |
+| Page captions | DONE | SmolVLM-500M and Qwen3-VL-4B on Kaggle T4, all 1,360 pages; see below |
 
 ## Retrieval (full corpus)
 
@@ -20,8 +20,8 @@ Last updated: 2026-10-11. A row is marked DONE only if its result file is in `re
 | `bm25_ocr`, `bm25_parser`, `dense_ocr`, `dense_parser`, `hybrid_text`, `hybrid_text_rerank` | DONE | `results/retrieval/vidore_v3_computer_science/` |
 | `visual_siglip`, `hybrid_bm25_siglip`, `hybrid_text_siglip`, `hybrid_text_siglip_w025`, `hybrid_text_siglip_rerank` | DONE | same directory; run on 2026-10-10 with lowercased queries |
 | `late_colsmol`, `hybrid_text_colsmol`, `hybrid_text_colsmol_rerank` | DONE | same directory; the page index took 29 minutes to build on MPS (1,139 patch vectors per page, 398 MB on disk) |
-| `visual_clip` | PENDING (GPU) | Kaggle stage `retrieval` (0.6 GB download). |
-| `late_colqwen2` | PENDING (GPU) | Kaggle stage `retrieval`. |
+| `visual_clip` | DONE (Kaggle T4) | [12 verified retrieval strategies](../results_kaggle_retrieval/SUMMARY.md) |
+| `late_colqwen2` | DONE (Kaggle T4) | [Verified full-corpus run](../results_kaggle_colqwen/SUMMARY.md) |
 
 Commands:
 
@@ -55,7 +55,8 @@ A 400-page pool corpus for a smaller local version of this experiment can be bui
 | Experiment | Status | Where |
 |---|---|---|
 | SmolVLM-500M, four evidence modes + oracle, 60 answerable, 60 evidence-withheld, 30 out-of-domain | DONE (local, MPS) | `results/generation/vidore_v3_computer_science/` |
-| Same design on the T4 with SmolVLM-500M, Qwen3-VL-2B, Qwen3-VL-4B | PENDING (GPU) | Kaggle stage `generation` |
+| Qwen3-VL-2B, four evidence modes + oracle, matched to the SmolVLM questions and retrieved pages | DONE (Colab T4) | [540 verified generations and offline scoring](COLAB_HANDOFF.md#benchmark-run-imported-2026-10-25) |
+| Same-hardware comparison of SmolVLM-500M, Qwen3-VL-2B and Qwen3-VL-4B on a T4 | PENDING (GPU) | Kaggle stage `generation` |
 | Qwen3-VL-8B in 4-bit, same design | PENDING (GPU) | Kaggle stage `generation_8b` |
 
 Local command:
@@ -66,7 +67,7 @@ mmrag eval-generation configs/generation/smolvlm_500m_{closed_book,text_rag,imag
 
 Notes on the local run. It took about 20 minutes of generation and about 25 minutes of NLI scoring on the CPU. The first attempt was stopped after 181 generations because the MPS buffer cache had grown to 15.4 GB; it was resumed after the fix in `TransformersVLM.generate`. Closed-book and text-RAG were then repeated from scratch: all 240 answers were identical, and the text-RAG records were replaced by the repeat so that their latency is not affected by the swapping of the first attempt.
 
-Qwen3-VL-2B is cached locally (4.0 GB) and would fit in memory, but it runs on the GPU together with the larger models so that all generators are measured on one machine.
+The [paired comparison](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) uses the same questions and evidence across models. Its latency and memory measurements come from different hardware (Apple MPS and Colab T4). The same-hardware comparison remains open.
 
 ## Ablations
 
@@ -75,18 +76,214 @@ Qwen3-VL-2B is cached locally (4.0 GB) and would fit in memory, but it runs on t
 | OCR vs dataset parser text | DONE | `bm25_ocr` vs `bm25_parser`, `dense_ocr` vs `dense_parser` |
 | Lexical vs dense vs hybrid text | DONE | results summary |
 | Reranking on/off (text hybrid) | DONE | results summary |
-| OCR vs captions | PENDING (GPU) | Kaggle stage `captions` |
+| OCR vs captions | DONE | `results_kaggle_smol_captions`, `results_kaggle_qwen_captions` |
 | Text vs visual embeddings; single-vector vs late interaction | DONE | `dense_ocr` vs `visual_siglip` vs `late_colsmol` |
 | Fusion weight of the visual component | DONE | `hybrid_text_siglip` vs `hybrid_text_siglip_w025` |
 | Reranking on/off (multimodal hybrid) | DONE | `hybrid_text_colsmol` vs `hybrid_text_colsmol_rerank`, `hybrid_text_siglip` vs `hybrid_text_siglip_rerank` |
 | Number of pages given to the generator | PENDING (GPU) | `--max-pages 1`, `2`, `5` on `eval-generation` |
 | Image resolution | PENDING (GPU) | `--image-max-side 512`, `768`, `1536` |
 | Text context budget | PENDING (GPU) | `--max-chars 800`, `5000` |
-| Direct model vs RAG | DONE for SmolVLM-500M | `*_closed_book` vs `*_rag` systems; larger models on GPU |
-| Small vs larger generators | PENDING (GPU) | SmolVLM-500M done locally; Qwen3-VL 2B, 4B, 8B on GPU |
+| Direct model vs RAG | DONE for SmolVLM-500M and Qwen3-VL-2B | `*_closed_book` vs `*_rag` systems in the [results summary](../results/SUMMARY.md) |
+| SmolVLM-500M vs Qwen3-VL-2B, matched questions and evidence | DONE | [Paired results](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) |
+| Comparison including Qwen3-VL-4B and 8B | PENDING (GPU) | Kaggle stages `generation` and `generation_8b` |
 | Query origin (human vs synthetic) | DONE | origin table in the results summary |
-| Qualitative failure cases with source references | PENDING | to be drawn from `artifacts/runs/generation/*.scored.jsonl` once the larger generators have run |
+| Qualitative failure cases with source references | DONE for the Colab study | [Raw-answer and source-page audit](QWEN3VL_2B_FAILURE_AUDIT.md); Kaggle cases require verified outputs |
 
 ## Why runs are pending
 
 The remaining experiments need a CUDA GPU: the 4B and 8B generators and ColQwen2 do not fit in 18 GB of unified memory alongside other work, and full-corpus captioning takes hours locally. `kaggle/run_gpu.py` runs all of them and writes to `results_t4/`, leaving the local `results/` untouched.
+
+## Kaggle workload audit, 2026-12-04
+
+Kaggle reported 4.50 of 30 GPU-hours remaining, with the next refresh listed
+as 2026-12-05 00:00 in the quota response. The full remaining suite was
+estimated at 8–14 single-T4 GPU-hours for planning. Kaggle documents a
+[12-hour CPU/GPU batch limit](https://www.kaggle.com/docs/notebooks#technical-specifications).
+The runner's budget check applies before each command starts. The API job
+timeout applies to the whole session.
+
+The existing project kernel returned HTTP 404. The first closeout job uses
+source `5d5693f0390f5cbd3b391deb6e8fba59d08738f6` and the existing runner with
+`data,retrieval`, tag `kaggle_retrieval`, a 1.8-hour command-start budget, and a
+7,200-second API timeout. The requested accelerator is `NvidiaTeslaT4`. The
+actual GPU count and elapsed time must come from the job log and archive.
+
+| Session | Settings and output |
+|---|---|
+| `adebanjiadelowo/mmrag-retrieval-closeout/1` | All 16 retrieval strategies, including CLIP and ColQwen2. Output `/kaggle/working/mmrag_results.zip`, with metrics in `results_kaggle_retrieval/`. |
+| Captions | SmolVLM-500M and Qwen3-VL-4B over all 1,360 pages, followed by four caption retrieval strategies over the same 215 queries. |
+| Matched generation | Default 60 answerable and 30 out-of-domain questions, seed 13, with withheld-gold and oracle variants. Validate 90 closed-book, 150 per RAG mode and 60 oracle records per model. The Colab run covers the four non-oracle modes. |
+| 8B and ablations | Run the 8B 4-bit comparison in a separate session. The eight 4B ablations have 120 records each, with 60 answerable and 60 evidence-withheld. |
+
+Version 1 reached Kaggle's 7,200-second timeout with two Tesla T4s
+(15,360 MiB each). The last logged command was Tesseract OCR. Kaggle returned
+`CANCEL_ACKNOWLEDGED`. The recovered checkpoint had valid internal checksums
+and the expected source commit, but zero ranking files and no model revisions.
+Its data-stage entry has `seconds: null` and lists only hardware inspection and
+benchmark materialization. The entry's optimistic status flag does not
+establish completion. Archive SHA-256:
+`08be33c9a659f1fa1c1afa933bf952b239c74081dc037d3a028918e77363a261`.
+Quota decreased from 4.50 to 2.37 hours between the preflight and recovery checks.
+The checkpoint's 0.08 hours covers only the work it captured.
+
+Version 2 is a modified retry with the same source commit, output path, and
+timeout. The kernel wrapper sets `OMP_THREAD_LIMIT=1` for the four OCR
+workers and splits retrieval into three commands so completed groups can be
+recovered separately. The first group evaluates OCR, SigLIP and CLIP. The second
+evaluates ColSmol and ColQwen2. The third evaluates the remaining strategies.
+Runner SHA-256:
+`8ac742f5023ee2255c72a2f73a33af8cb6b564b5640a3db317d34579a3f6c988`.
+
+Version 2 reached Kaggle `COMPLETE` after 0.48 hours of runner wall time on
+two Tesla T4s. Data took 1,241.9 s and retrieval 432.4 s. The verified archive
+contains 12 strategies with all 215 unique query IDs and matching benchmark
+page IDs. The runner reported completion at the command level. Four strategies
+were skipped because Kaggle's TorchAO 0.10.0 was incompatible with the installed
+Transformers. See the [archive digest, model revisions and skips](../results_kaggle_retrieval/provenance.json).
+
+Two private follow-up sessions use source
+`39b4f17a78a8f31cdaa517a81e62a470e2c2badb`. Both request `NvidiaTeslaT4` and
+write `/kaggle/working/mmrag_results.zip`.
+
+| Session | Workload | API timeout | Runner SHA-256 |
+|---|---|---:|---|
+| `adebanjiadelowo/mmrag-smol-captions-closeout/1` | SmolVLM captions, BM25 and dense caption evaluation, plus matched OCR and visual baselines | 3,900 s | `e25d6c8c56a17e3da80f26b4e5c2bfb352e128bc2f049fa0d998b41390a614bb` |
+| `adebanjiadelowo/mmrag-colqwen-closeout/1` | ColQwen2 and ColSmol, with TorchAO 0.17.0, using page images and skipping unused OCR and OOD preparation | 2,400 s | `c9b45200a3137c7a11080a2e66e52195a343ee9f8796c6f2789090eb4850a3d6` |
+
+### Recovery and caption retries, 2026-12-05
+
+The 2,400-second ColQwen2 session was cancelled while building the ColSmol
+index (1,024/1,360 pages). Its checkpoint contains a completed ColQwen2
+command and all 215 unique rankings, with verified checksums, source commit,
+model revisions and nDCG@10. The checkpoint was saved at 0.38 hours on two T4s.
+The [paired quality comparisons](../results_kaggle_colqwen/SUMMARY.md) use the
+committed MPS ColSmol and separate Kaggle dense OCR run.
+
+The 3,900-second SmolVLM session was cancelled during captioning. The log shows
+700 of 1,360 pages at 3.7 s/page. The checksum-verified archive contains the
+data-stage checkpoint only, with SHA-256
+`135e8379504edb36fc8a3a90298443c6a5b78872e27f511e4bcfb178782550ea`.
+The caption text was in session scratch and could not be recovered.
+
+Kaggle reported 30.00 GPU quota hours after the refresh. Both caption jobs
+below use source `39b4f17a78a8f31cdaa517a81e62a470e2c2badb`, request
+`NvidiaTeslaT4`, and have a 12,600-second API timeout. Each evaluates its own
+BM25 and dense caption strategies plus matched OCR and SigLIP2 baselines.
+The output is `/kaggle/working/mmrag_results.zip`.
+
+| Session | Runner SHA-256 |
+|---|---|
+| `adebanjiadelowo/mmrag-smol-captions-full/1` | `540aa6297db18413c10c768be8662c3fc4874724f2127b7677cee715b8d4f5c3` |
+| `adebanjiadelowo/mmrag-qwen-captions-full/1` | `abe8b134f39e3de56373ddc34a499187b072d6a4aba01519c63c437d40d2e202` |
+
+Both sessions reached Kaggle `COMPLETE`.
+
+**SmolVLM-500M: complete.** All commands finished in 1.85 hours on two T4s.
+Captioning took 5,311.6 s, and all 1,360 pages received non-empty captions.
+The archive (SHA-256
+`484617d10a3e56c1292d854570e778fcf6cd40da335e205c51860a85bdb63cd8`) passed
+all 12 checksums. Its [results, provenance and comparisons](../results_kaggle_smol_captions/SUMMARY.md)
+are imported. nDCG@10 over 215 queries:
+
+| Strategy | nDCG@10 |
+|---|---|
+| `dense_ocr` | 0.664 [0.631, 0.698] |
+| `bm25_ocr` | 0.633 [0.594, 0.673] |
+| `dense_caption` | 0.335 [0.295, 0.374] |
+| `bm25_caption` | 0.283 [0.243, 0.322] |
+| `visual_siglip` | 0.095 [0.072, 0.119] |
+
+SmolVLM captions trail OCR by 0.329 (dense) and 0.350 (BM25), with p < 0.001
+in both cases. The gap holds on queries with non-text gold evidence (dense
+-0.291 [-0.348, -0.234]). The OCR and SigLIP2 baselines match the committed
+`results_kaggle_retrieval` values to three decimals.
+
+**Qwen3-VL-4B: no retrieval results.** All 1,360 pages were captioned at 7.7 s per
+page in 10,629.0 s, with none empty (caption file SHA-256
+`af48817bf6f7dfbd1f48e39399a491657fa179ea3b8d1b65b86747ae04168002`). The
+session runner set `MMRAG_BUDGET_HOURS=3.25`. Evaluation was due to start at
+3.31 hours, so it was skipped, and the captions stage was recorded as
+`partial`. The archive (SHA-256
+`202943833951b44cbdb4aebb68645046b52b9cebb646b6667663473f2b5ec06d`) holds
+only the session record. The caption text was in session scratch and was lost.
+SmolVLM's evaluation of the same five strategies took about 2 minutes, so
+evaluation would have fitted inside the 3.5-hour timeout.
+
+The runner now allows caption evaluations to start within `MMRAG_RESERVE_HOURS`
+(default 0.25) after the budget. Caption evaluations are the only commands
+whose input exists only in session scratch. Status: Qwen3-VL-4B caption
+retrieval is **PENDING**. A retry needs about 3.4 hours of T4 time, which is
+0.34 hours of data preparation, 2.95 hours of captioning and about 0.05 hours
+of evaluation. The API timeout should be at least the budget plus the reserve
+plus that evaluation time, for example 14,400 s with the 3.25-hour budget.
+
+Retry launched 2026-12-05 as `adebanjiadelowo/mmrag-qwen-captions-full/2`. It
+uses dataset source `3cb7c0ffa00bd3bd95b6277d82b11adb6a5e5abf`, whose `src/`
+and `configs/` are identical to those of the runner commit, and the runner from
+`9c18624` with the same session patch as version 1. It requests
+`NvidiaTeslaT4`, with a 3.25-hour budget, a 0.25-hour caption-evaluation
+reserve and a 14,400-second API timeout. Runner SHA-256:
+`ddb7c66ec860d9e4c9382b42b17673114d1db6719ac9c955cf3ff6f6f10bf97c`.
+
+Version 2 reached Kaggle `COMPLETE` but produced no retrieval results either.
+Captioning ran at 8.8 s per page instead of 7.7 and took 12,116.1 s, so the
+caption evaluation was due to start at 3.71 hours. That was past the 3.5-hour
+budget plus reserve, and it was skipped. The 14,400-second timeout would have
+left room for it. The archive (SHA-256
+`29e4b02a3e56993bf55742fba0933985708cd3c82b382d65792e3601420988c7`) holds
+only the session record. The caption file hash is identical to version 1
+(`af48817b…`), so Qwen3-VL-4B captioning is byte-for-byte deterministic
+across sessions at this model revision (`ebb281ec`).
+
+A fixed reserve cannot absorb this variation in captioning speed. The runner
+now exempts caption evaluations from the budget altogether, so only the
+session timeout limits them. Qwen3-VL-4B caption retrieval remains
+**PENDING**. A retry needs a timeout of at least about 13,800 s (setup, 1,223 s
+of data preparation, up to 12,000 s of captioning and about 300 s of
+evaluation). 15,600 s allows a margin.
+
+The runner also archives each finished caption file under `captions/` in
+`mmrag_results.zip`, so captioning work survives any later failure in the
+session. Captions are imported into the Git-ignored corpus directory and are
+not committed (see [data handling](datasets.md#data-handling)).
+
+Version 3 launched 2026-12-06. It uses the same dataset source (`3cb7c0f`,
+with `src/`, `configs/` and `pyproject.toml` identical to the runner commit) and
+the runner from `ea3cbc9` with the same session patch. It requests
+`NvidiaTeslaT4`, with a 3.25-hour budget, caption evaluation exempt from the
+budget, caption archiving and a 15,600-second API timeout. Runner SHA-256:
+`c075b974886b24ff41b383f05b31666acde696b1e0d1e610f7e0de6800d2f128`.
+
+**Version 3: complete.** Kaggle reported `COMPLETE` on 2026-12-07. Both stages
+completed with no failed or skipped commands, in 3.39 hours on two T4s.
+Captioning took 10,903.0 s (8.0 s per page), so the caption evaluation started
+past the 3.25-hour budget. Under the new rule it ran anyway and took 115.3 s.
+All 1,360 pages received non-empty captions. The caption file hash is again
+`af48817b…`, identical to versions 1 and 2. The archive (SHA-256
+`750ab5f75abda04ed0f2c587f967617a202f8d95f83804d2839852ad80481979`) passed
+all 14 checksums. Its [results, provenance and comparisons](../results_kaggle_qwen_captions/SUMMARY.md)
+are imported. The captions are in the Git-ignored corpus directory. nDCG@10
+over 215 queries:
+
+| Strategy | nDCG@10 |
+|---|---|
+| `dense_ocr` | 0.664 [0.631, 0.698] |
+| `bm25_ocr` | 0.633 [0.594, 0.673] |
+| `dense_caption_qwen` | 0.522 [0.484, 0.563] |
+| `bm25_caption_qwen` | 0.465 [0.420, 0.508] |
+| `visual_siglip` | 0.095 [0.072, 0.119] |
+
+The OCR and SigLIP2 baselines match the SmolVLM caption session exactly, so the
+paired comparisons below use the SmolVLM caption runs from
+`mmrag-smol-captions-full/1` and the committed MPS ColSmol run on the same
+queries.
+
+- Qwen3-VL-4B captions beat SmolVLM-500M captions by +0.188 (dense) and +0.181
+  (BM25), p < 0.001 in both cases.
+- They still trail OCR by 0.142 (dense) and 0.168 (BM25), p < 0.001. On queries
+  with non-text gold evidence the dense gap narrows to -0.055 [-0.107, -0.006]
+  (p = 0.022). On text-only queries it is -0.249.
+- Dense Qwen captions trail ColSmol by 0.086 overall, but on visual queries
+  they are level with it (+0.004 [-0.050, +0.058], p = 0.86).
+
+Qwen3-VL-4B caption retrieval is **DONE**.
