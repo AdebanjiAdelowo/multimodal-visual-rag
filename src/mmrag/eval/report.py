@@ -20,6 +20,8 @@ COMPARISONS = [
     ("dense_ocr", "dense_caption", "OCR vs captions (dense)"),
     ("bm25_ocr", "bm25_caption_qwen", "OCR vs Qwen captions (lexical)"),
     ("dense_ocr", "dense_caption_qwen", "OCR vs Qwen captions (dense)"),
+    ("bm25_caption", "bm25_caption_qwen", "SmolVLM vs Qwen captions (lexical)"),
+    ("dense_caption", "dense_caption_qwen", "SmolVLM vs Qwen captions (dense)"),
     ("visual_siglip", "visual_clip", "SigLIP vs CLIP"),
     ("late_colsmol", "late_colqwen2", "ColSmol vs ColQwen2"),
     ("dense_ocr", "visual_clip", "OCR vs CLIP"),

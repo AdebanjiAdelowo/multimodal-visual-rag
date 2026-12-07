@@ -11,7 +11,7 @@ Last updated: 2026-12-04. DONE denotes a verified result in the baseline or Kagg
 | Materialise ViDoRe v3 computer science | DONE | 1,360 pages, 215 English queries, 1,049 qrels, revision `d5cc7588` |
 | Tesseract OCR | DONE | 1,360 pages in 5 min 6 s with 8 workers; 2 pages have no text |
 | Out-of-domain probe queries | DONE | 318 English queries from the ViDoRe v3 HR domain (query text only) |
-| Page captions | PENDING (GPU) | see below |
+| Page captions | DONE | SmolVLM-500M and Qwen3-VL-4B on Kaggle T4, all 1,360 pages; see below |
 
 ## Retrieval (full corpus)
 
@@ -76,7 +76,7 @@ The [paired comparison](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) use
 | OCR vs dataset parser text | DONE | `bm25_ocr` vs `bm25_parser`, `dense_ocr` vs `dense_parser` |
 | Lexical vs dense vs hybrid text | DONE | results summary |
 | Reranking on/off (text hybrid) | DONE | results summary |
-| OCR vs captions | PENDING (GPU) | Kaggle stage `captions` |
+| OCR vs captions | DONE | `results_kaggle_smol_captions`, `results_kaggle_qwen_captions` |
 | Text vs visual embeddings; single-vector vs late interaction | DONE | `dense_ocr` vs `visual_siglip` vs `late_colsmol` |
 | Fusion weight of the visual component | DONE | `hybrid_text_siglip` vs `hybrid_text_siglip_w025` |
 | Reranking on/off (multimodal hybrid) | DONE | `hybrid_text_colsmol` vs `hybrid_text_colsmol_rerank`, `hybrid_text_siglip` vs `hybrid_text_siglip_rerank` |
@@ -253,3 +253,37 @@ the runner from `ea3cbc9` with the same session patch. It requests
 `NvidiaTeslaT4`, with a 3.25-hour budget, caption evaluation exempt from the
 budget, caption archiving and a 15,600-second API timeout. Runner SHA-256:
 `c075b974886b24ff41b383f05b31666acde696b1e0d1e610f7e0de6800d2f128`.
+
+**Version 3: complete.** Kaggle reported `COMPLETE` on 2026-12-07. Both stages
+completed with no failed or skipped commands, in 3.39 hours on two T4s.
+Captioning took 10,903.0 s (8.0 s per page), so the caption evaluation started
+past the 3.25-hour budget. Under the new rule it ran anyway and took 115.3 s.
+All 1,360 pages received non-empty captions. The caption file hash is again
+`af48817b…`, identical to versions 1 and 2. The archive (SHA-256
+`750ab5f75abda04ed0f2c587f967617a202f8d95f83804d2839852ad80481979`) passed
+all 14 checksums. Its [results, provenance and comparisons](../results_kaggle_qwen_captions/SUMMARY.md)
+are imported. The captions are in the Git-ignored corpus directory. nDCG@10
+over 215 queries:
+
+| Strategy | nDCG@10 |
+|---|---|
+| `dense_ocr` | 0.664 [0.631, 0.698] |
+| `bm25_ocr` | 0.633 [0.594, 0.673] |
+| `dense_caption_qwen` | 0.522 [0.484, 0.563] |
+| `bm25_caption_qwen` | 0.465 [0.420, 0.508] |
+| `visual_siglip` | 0.095 [0.072, 0.119] |
+
+The OCR and SigLIP2 baselines match the SmolVLM caption session exactly, so the
+paired comparisons below use the SmolVLM caption runs from
+`mmrag-smol-captions-full/1` and the committed MPS ColSmol run on the same
+queries.
+
+- Qwen3-VL-4B captions beat SmolVLM-500M captions by +0.188 (dense) and +0.181
+  (BM25), p < 0.001 in both cases.
+- They still trail OCR by 0.142 (dense) and 0.168 (BM25), p < 0.001. On queries
+  with non-text gold evidence the dense gap narrows to -0.055 [-0.107, -0.006]
+  (p = 0.022). On text-only queries it is -0.249.
+- Dense Qwen captions trail ColSmol by 0.086 overall, but on visual queries
+  they are level with it (+0.004 [-0.050, +0.058], p = 0.86).
+
+Qwen3-VL-4B caption retrieval is **DONE**.
