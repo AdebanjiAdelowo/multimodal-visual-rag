@@ -10,8 +10,10 @@ benchmark from Hugging Face, runs the selected stages and writes
 /kaggle/working/mmrag_results.zip after every stage, so a session that times
 out still leaves an archive of what finished. The archive holds metric JSON
 files and per-query records (rankings, model outputs, and the benchmark's
-CC-BY-4.0 questions and reference answers). It never contains page images or
-page text.
+CC-BY-4.0 questions and reference answers) and, once a captioner has finished,
+its captions under captions/, so the captioning work survives any later failure.
+It never contains page images, OCR text or parser text. Captions are imported
+into the Git-ignored data/ tree and are never committed.
 
 Results are written under results_<tag>/ and artifacts/runs_<tag>/ (tag "t4" by
 default), never under results/, so unpacking the archive over the repository
@@ -25,6 +27,8 @@ Environment overrides (all optional):
   MMRAG_TAG         suffix of the result directories (default t4)
   MMRAG_BUDGET_HOURS  wall-clock budget; commands that would start after it are
                       skipped and recorded, so the session ends cleanly (default 10.5)
+                      Caption evaluations are exempt: their input captions are not
+                      archived, so skipping them would discard the captioning work.
 """
 
 from __future__ import annotations
@@ -188,6 +192,24 @@ COMMANDS: dict[str, list[list[str]]] = {
 }
 
 
+def reads_session_captions(cmd: list[str]) -> bool:
+    """An evaluation whose inputs include captions generated earlier in this session."""
+    return cmd[1] == "eval-retrieval" and any(
+        Path(a).name.startswith(("bm25_caption", "dense_caption")) for a in cmd[2:]
+    )
+
+
+def start_limit(cmd: list[str]) -> float:
+    """Elapsed seconds after which the command is skipped rather than started.
+
+    Caption text stays in session scratch and is not archived, so an evaluation that
+    reads it is the only way captions leave the session. It always starts; the session
+    timeout must leave room for it (about 5 minutes on a T4). The captions are also
+    archived, so a failed evaluation can be repeated elsewhere.
+    """
+    return float("inf") if reads_session_captions(cmd) else BUDGET_S
+
+
 def sh(cmd: list[str], cwd: Path | None = None) -> None:
     print("+", " ".join(cmd), flush=True)
     subprocess.run(cmd, cwd=cwd, check=True)
@@ -228,8 +250,12 @@ def main() -> None:
     # The hosted Python may be newer than the range the package declares.
     sh([sys.executable, "-m", "pip", "install", "-q", "--ignore-requires-python",
         "-e", ".[models,late,quant]"], cwd=repo)  # fmt: skip
-    print(subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
-                         capture_output=True, text=True).stdout, flush=True)  # fmt: skip
+    gpu_info = subprocess.run(
+        ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
+    print("\n".join(gpu_info), flush=True)
 
     log = []
     archive = ""
@@ -240,9 +266,10 @@ def main() -> None:
         }  # fmt: skip
         t0 = time.perf_counter()
         for cmd in COMMANDS[stage]:
-            if time.time() - T_START > BUDGET_S:
+            if time.time() - T_START > start_limit(cmd):
                 print(f"SKIPPED (time budget): {' '.join(cmd)}", flush=True)
-                entry["status"] = "partial" if entry["commands"] else "skipped"
+                if entry["status"] != "failed":
+                    entry["status"] = "partial" if entry["commands"] else "skipped"
                 entry["skipped_commands"].append(" ".join(cmd))
                 continue
             t_cmd = time.perf_counter()
@@ -259,10 +286,13 @@ def main() -> None:
                 entry["failed_commands"].append(" ".join(cmd))
                 if stage == "data":
                     break
-            archive = write_archive(repo, [*log, {**entry, "seconds": None}], commit)
+            checkpoint = {**entry, "seconds": None}
+            if checkpoint["status"] == "completed":
+                checkpoint["status"] = "partial"
+            archive = write_archive(repo, [*log, checkpoint], commit, gpu_info)
         entry["seconds"] = round(time.perf_counter() - t0, 1)
         log.append(entry)
-        archive = write_archive(repo, log, commit)
+        archive = write_archive(repo, log, commit, gpu_info)
         if stage == "data" and entry["status"] == "failed":
             sys.exit("The data stage failed; nothing else can run.")
 
@@ -277,12 +307,47 @@ def model_revisions() -> dict[str, str]:
     """Commit of every Hugging Face model in the cache, for the session record."""
     hub = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface")) / "hub"
     out = {}
-    for ref in sorted(hub.glob("models--*/refs/main")):
-        out[ref.parts[-3].removeprefix("models--").replace("--", "/")] = ref.read_text().strip()
+    for model_dir in sorted(hub.glob("models--*")):
+        name = model_dir.name.removeprefix("models--").replace("--", "/")
+        snapshots = sorted(p.name for p in (model_dir / "snapshots").glob("*") if p.is_dir())
+        main_ref = model_dir / "refs" / "main"
+        if len(snapshots) == 1:
+            out[name] = snapshots[0]
+        elif main_ref.is_file():
+            out[name] = main_ref.read_text().strip()
     return out
 
 
-def write_archive(repo: Path, log: list[dict], commit: str) -> str:
+def caption_coverage(repo: Path) -> dict[str, dict]:
+    """Record caption coverage for the session record."""
+    coverage = {}
+    for model in ("smolvlm_500m", "qwen3vl_4b"):
+        path = repo / CORPUS / "text" / f"caption_{model}.jsonl"
+        if not path.is_file():
+            continue
+        rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+        ids = sorted(row["page_id"] for row in rows)
+        coverage[model] = {
+            "records": len(rows),
+            "unique_pages": len(set(ids)),
+            "nonempty": sum(bool(row["text"].strip()) for row in rows),
+            "page_ids_sha256": hashlib.sha256("\n".join(ids).encode()).hexdigest(),
+            "caption_file_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        }
+    return coverage
+
+
+def archive_captions(repo: Path, out: Path) -> None:
+    """Copy finished caption files (and their metadata) into the archive."""
+    for model in ("smolvlm_500m", "qwen3vl_4b"):
+        for suffix in (".jsonl", ".meta.json"):
+            path = repo / CORPUS / "text" / f"caption_{model}{suffix}"
+            if path.is_file():
+                (out / "captions").mkdir(exist_ok=True)
+                shutil.copy2(path, out / "captions" / path.name)
+
+
+def write_archive(repo: Path, log: list[dict], commit: str, gpu_info: list[str]) -> str:
     """Compile the report and zip everything produced so far. Called after every command."""
     out = WORK / "mmrag_results"
     shutil.rmtree(out, ignore_errors=True)
@@ -293,18 +358,33 @@ def write_archive(repo: Path, log: list[dict], commit: str) -> str:
         shutil.copytree(repo / RESULTS, out / RESULTS)
     if (repo / RUNS).exists():
         shutil.copytree(repo / RUNS, out / RUNS)
+    archive_captions(repo, out)
     freeze = subprocess.run(
         [sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True
     ).stdout.splitlines()
+    corpus = repo / CORPUS
+    corpus_meta = corpus / "meta.json"
+    inputs = (
+        "pages.jsonl", "queries.jsonl", "qrels.jsonl", "ood_queries.jsonl",
+        "text/ocr_tesseract.jsonl", "text/parser_markdown.jsonl",
+    )  # fmt: skip
     session = {
         "tag": TAG,
         "source_commit": commit,
+        "gpus": gpu_info,
         "elapsed_hours": round((time.time() - T_START) / 3600, 2),
         "stages": log,
         "n_queries": N_QUERIES,
         "n_ood": N_OOD,
         "generation_retrieval": BEST_RETRIEVAL,
         "model_revisions": model_revisions(),
+        "corpus": json.loads(corpus_meta.read_text()) if corpus_meta.is_file() else None,
+        "corpus_inputs_sha256": {
+            name: hashlib.sha256((corpus / name).read_bytes()).hexdigest()
+            for name in inputs
+            if (corpus / name).is_file()
+        },
+        "caption_coverage": caption_coverage(repo),
         "packages": freeze,
     }
     (out / f"session_{TAG}.json").write_text(json.dumps(session, indent=2))

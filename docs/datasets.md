@@ -55,4 +55,4 @@ The benchmark has no unanswerable questions, so two transparent constructions ar
 
 ## Data handling
 
-Nothing downloaded is committed. `data/`, `artifacts/` and `uploads/` are Git-ignored. Committed result files contain metric values, strategy configurations and hardware descriptions.
+Nothing downloaded is committed. `data/`, `artifacts/` and `uploads/` are Git-ignored. Committed result files contain metric values, strategy configurations and hardware descriptions. Text derived from the pages (OCR output, parser text and model-written captions) is kept under `data/` and never committed. Kaggle archives carry captions back from GPU sessions as private notebook output; see [kaggle/README.md](../kaggle/README.md).

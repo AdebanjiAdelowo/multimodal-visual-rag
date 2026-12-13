@@ -1,0 +1,128 @@
+{
+  "tag": "kaggle_qwen_captions",
+  "source_commit": "3cb7c0ffa00bd3bd95b6277d82b11adb6a5e5abf",
+  "gpus": [
+    "Tesla T4, 15360 MiB",
+    "Tesla T4, 15360 MiB"
+  ],
+  "elapsed_hours": 3.39,
+  "stages": [
+    {
+      "stage": "data",
+      "status": "completed",
+      "commands": [
+        {
+          "command": "mmrag hw",
+          "seconds": 7.9
+        },
+        {
+          "command": "mmrag fetch-vidore --domain computer_science --drop-raw",
+          "seconds": 191.1
+        },
+        {
+          "command": "mmrag ocr -c data/processed/vidore_v3_computer_science --workers 4",
+          "seconds": 961.4
+        }
+      ],
+      "failed_commands": [],
+      "skipped_commands": [],
+      "seconds": 1163.2
+    },
+    {
+      "stage": "captions",
+      "status": "completed",
+      "commands": [
+        {
+          "command": "mmrag caption -c data/processed/vidore_v3_computer_science --config configs/generation/caption_qwen3vl_4b.yaml",
+          "seconds": 10903.0
+        },
+        {
+          "command": "mmrag eval-retrieval -c data/processed/vidore_v3_computer_science --out results_kaggle_qwen_captions/retrieval --runs artifacts/runs_kaggle_qwen_captions/retrieval configs/retrieval/bm25_caption_qwen.yaml configs/retrieval/dense_caption_qwen.yaml configs/retrieval/bm25_ocr.yaml configs/retrieval/dense_ocr.yaml configs/retrieval/visual_siglip.yaml",
+          "seconds": 115.3
+        }
+      ],
+      "failed_commands": [],
+      "skipped_commands": [],
+      "seconds": 11020.7
+    }
+  ],
+  "n_queries": "60",
+  "n_ood": "30",
+  "generation_retrieval": "configs/retrieval/hybrid_text.yaml",
+  "model_revisions": {
+    "BAAI/bge-small-en-v1.5": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "Qwen/Qwen3-VL-4B-Instruct": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+    "google/siglip2-base-patch16-224": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2"
+  },
+  "corpus": {
+    "dataset": "vidore/vidore_v3_computer_science",
+    "revision": "d5cc75883d92e294f0c0fc2662551c9708a06ebc",
+    "dataset_license": "CC-BY-4.0",
+    "citation": "Loison et al., ViDoRe V3, arXiv:2601.08620",
+    "language_filter": "english",
+    "image_max_side": 1600,
+    "jpeg_quality": 88,
+    "n_pages": 1360,
+    "n_queries": 215,
+    "n_qrels": 1049,
+    "documents": [
+      {
+        "doc_id": "Introduction_to_Computer_Science",
+        "url": "https://openstax.org/details/books/introduction-computer-science",
+        "doc_type": "textbook",
+        "doc_year": 2024,
+        "license": "Textbook content produced by OpenStax is licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0)."
+      },
+      {
+        "doc_id": "Introduction_to_Python_Programming",
+        "url": "https://openstax.org/details/books/introduction-python-programming",
+        "doc_type": "textbook",
+        "doc_year": 2024,
+        "license": "Textbook content produced by OpenStax is licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0)."
+      }
+    ]
+  },
+  "corpus_inputs_sha256": {
+    "pages.jsonl": "888b4e0dda0cafaaef969a3e5a6fbeb1eaab215ff10df00dbca986f8b17ae888",
+    "queries.jsonl": "7a4f744cee2b6d70084d094493ebc857e2d2b6d31008c249fd4c5d79d04a4ff3",
+    "qrels.jsonl": "e1ef4245ea102907afa1549a89318702cf9fdc4361c71b182710c6d9532481ab",
+    "text/ocr_tesseract.jsonl": "940fe1b603203bec2705f195bf3e5b3120df0f66bfeb587b82e288c76027b50a",
+    "text/parser_markdown.jsonl": "f1ba8b0bd40dc54df98a99a1ab016c824d2b934e1e6f281b3a6aa34b886581fd"
+  },
+  "caption_coverage": {
+    "qwen3vl_4b": {
+      "records": 1360,
+      "unique_pages": 1360,
+      "nonempty": 1360,
+      "page_ids_sha256": "7566de17187263add54a5d4ad50d84361ec237fd15381bcea1d16d2594080841",
+      "caption_file_sha256": "af48817bf6f7dfbd1f48e39399a491657fa179ea3b8d1b65b86747ae04168002"
+    }
+  },
+  "key_packages": [
+    "torch==2.11.0+cu130",
+    "transformers==5.20.2",
+    "sentence-transformers==5.7.0",
+    "torchao==0.10.0",
+    "accelerate==1.15.0",
+    "pytesseract==0.3.13",
+    "rank-bm25==0.2.2",
+    "numpy==2.1.3"
+  ],
+  "kaggle_kernel": "adebanjiadelowo/mmrag-qwen-captions-full/3",
+  "archive_sha256": "750ab5f75abda04ed0f2c587f967617a202f8d95f83804d2839852ad80481979",
+  "terminal_status": "COMPLETE",
+  "timeout_seconds": 15600,
+  "runner_sha256": "c075b974886b24ff41b383f05b31666acde696b1e0d1e610f7e0de6800d2f128",
+  "completed_strategies": [
+    "bm25_caption_qwen",
+    "dense_caption_qwen",
+    "bm25_ocr",
+    "dense_ocr",
+    "visual_siglip"
+  ],
+  "comparison_baselines": {
+    "bm25_caption": "mmrag-smol-captions-full/1",
+    "dense_caption": "mmrag-smol-captions-full/1",
+    "late_colsmol": "committed MPS baseline"
+  }
+}
