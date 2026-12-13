@@ -1,6 +1,6 @@
 # Experiment status
 
-Last updated: 2026-12-04. DONE denotes a verified result in the baseline or Kaggle result directories.
+Last updated: 2026-12-13. DONE denotes a verified result in the baseline or Kaggle result directories.
 
 `C=data/processed/vidore_v3_computer_science` in all commands. Set `MMRAG_FORCE_IPV4=1` on networks with a broken IPv6 route.
 
@@ -41,7 +41,7 @@ A SigLIP run made before query lowercasing was added (nDCG@10 0.087 alone, 0.550
 
 ## Caption-based retrieval
 
-Status: PENDING (GPU). Captioning was measured at 15 to 19 s per page with SmolVLM-500M on the shared local machine, which is about six hours for the full corpus, so both captioners run on the GPU over all 1,360 pages (Kaggle stage `captions`). OCR, captions and visual embeddings are then compared on the full corpus and the full query set, in the same result directory.
+Status: DONE (Kaggle T4) for [SmolVLM-500M](../results_kaggle_smol_captions/SUMMARY.md) and [Qwen3-VL-4B](../results_kaggle_qwen_captions/SUMMARY.md) captions. Captioning was measured at 15 to 19 s per page with SmolVLM-500M on the shared local machine, which is about six hours for the full corpus, so both captioners ran on the GPU over all 1,360 pages (Kaggle stage `captions`). Each session also scored the OCR and SigLIP2 baselines on the full corpus and the full query set, in the same result directory.
 
 ```bash
 # Kaggle (see kaggle/README.md)
@@ -91,7 +91,7 @@ The [paired comparison](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) use
 
 ## Why runs are pending
 
-The remaining experiments need a CUDA GPU: the 4B and 8B generators and ColQwen2 do not fit in 18 GB of unified memory alongside other work, and full-corpus captioning takes hours locally. `kaggle/run_gpu.py` runs all of them and writes to `results_t4/`, leaving the local `results/` untouched.
+The remaining experiments are the same-hardware generation comparison (including Qwen3-VL-4B and 8B) and the generation ablations. They need a CUDA GPU: the 4B and 8B generators do not fit in 18 GB of unified memory alongside other work. `kaggle/run_gpu.py` runs all of them and writes to `results_t4/`, leaving the local `results/` untouched.
 
 ## Kaggle workload audit, 2026-12-04
 

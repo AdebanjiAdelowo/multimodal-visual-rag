@@ -27,8 +27,8 @@ Environment overrides (all optional):
   MMRAG_TAG         suffix of the result directories (default t4)
   MMRAG_BUDGET_HOURS  wall-clock budget; commands that would start after it are
                       skipped and recorded, so the session ends cleanly (default 10.5)
-                      Caption evaluations are exempt: their input captions are not
-                      archived, so skipping them would discard the captioning work.
+                      Caption evaluations are exempt, so the session that writes the
+                      captions also scores them.
 """
 
 from __future__ import annotations
@@ -202,10 +202,10 @@ def reads_session_captions(cmd: list[str]) -> bool:
 def start_limit(cmd: list[str]) -> float:
     """Elapsed seconds after which the command is skipped rather than started.
 
-    Caption text stays in session scratch and is not archived, so an evaluation that
-    reads it is the only way captions leave the session. It always starts; the session
-    timeout must leave room for it (about 5 minutes on a T4). The captions are also
-    archived, so a failed evaluation can be repeated elsewhere.
+    An evaluation that reads captions written in this session always starts, so that a
+    long captioning run is scored in the same session. The session timeout must leave
+    room for it (about 5 minutes on a T4). Finished captions are also archived, so a
+    failed evaluation can be repeated elsewhere.
     """
     return float("inf") if reads_session_captions(cmd) else BUDGET_S
 

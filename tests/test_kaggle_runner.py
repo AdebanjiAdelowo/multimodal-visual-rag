@@ -102,7 +102,7 @@ def test_dry_run_writes_verifiable_archive_and_respects_budget(monkeypatch, tmp_
 
 
 def test_caption_evaluation_ignores_the_budget(monkeypatch):
-    """Captions are not archived, so skipping their evaluation would discard them."""
+    """A long captioning run is still scored in the session that produced it."""
     runner = load_runner(monkeypatch, MMRAG_BUDGET_HOURS="3.25")
     caption_eval = runner.COMMANDS["captions"][-1]
     assert runner.reads_session_captions(caption_eval)

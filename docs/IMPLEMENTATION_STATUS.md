@@ -1,8 +1,8 @@
 # Implementation status and handoff
 
-Last updated: 2026-10-29. Branch `main`, tracking the private remote `origin` (github.com/AdebanjiAdelowo/multimodal-visual-rag). Last verified push: `20a9c1f` (2026-10-27), CI run `40517998996` passed. See the latest dated entries below and SESSION_HANDOFF.md; older entries describe historical states.
+Last updated: 2026-12-13. Branch `main`, tracking the public remote `origin` (github.com/AdebanjiAdelowo/multimodal-visual-rag). Last verified push: `fc11731` (2026-12-13, merge of pull request 1), CI run `49099260740` passed. The table below is current; the dated entries further down describe historical states.
 
-Start with [SESSION_HANDOFF.md](SESSION_HANDOFF.md) and [COLAB_HANDOFF.md](COLAB_HANDOFF.md) for current GPU work. [KAGGLE_HANDOFF.md](KAGGLE_HANDOFF.md) records the earlier Kaggle attempts. Per-experiment commands are in [experiments.md](experiments.md); measured numbers are in [../results/SUMMARY.md](../results/SUMMARY.md), generated from result JSON files.
+Start with [experiments.md](experiments.md) for experiment status, commands and the Kaggle session log. [SESSION_HANDOFF.md](SESSION_HANDOFF.md) and [COLAB_HANDOFF.md](COLAB_HANDOFF.md) cover the Colab generation study, and [KAGGLE_HANDOFF.md](KAGGLE_HANDOFF.md) records the earlier Kaggle attempts. Measured numbers are in [../results/SUMMARY.md](../results/SUMMARY.md) and in the `SUMMARY.md` of each `results_kaggle_*` directory, all generated from result JSON files.
 
 ## Status by area
 
@@ -10,14 +10,14 @@ Statuses: COMPLETE AND VERIFIED, IMPLEMENTED BUT NOT VERIFIED, PARTIALLY IMPLEME
 
 | Area | Status | Evidence | Next action |
 |---|---|---|---|
-| Repository setup | COMPLETE AND VERIFIED | `pyproject.toml`, `uv.lock`, `.venv` (Python 3.12), 58 offline tests pass (2026-10-25), Ruff clean | none |
+| Repository setup | COMPLETE AND VERIFIED | `pyproject.toml`, `uv.lock`, `.venv` (Python 3.12), 87 offline tests pass (2026-12-13), Ruff clean | none |
 | Dataset ingestion | COMPLETE AND VERIFIED | ViDoRe v3 computer science: 1,360 pages, 215 English queries, 1,049 qrels (`data/processed/`, gitignored); PDF and image ingestion tested | none |
 | OCR | COMPLETE AND VERIFIED | Tesseract text for all pages; OCR vs parser text compared | none |
 | Text retrieval | COMPLETE AND VERIFIED | BM25, dense, text hybrid in `results/retrieval/` | none |
-| Visual retrieval | COMPLETE AND VERIFIED locally; larger models PENDING GPU | SigLIP2 and ColSmol-256M results committed | CLIP and ColQwen2 on Kaggle |
+| Visual retrieval | COMPLETE AND VERIFIED | SigLIP2 and ColSmol-256M (local), CLIP (`results_kaggle_retrieval/`), ColQwen2 (`results_kaggle_colqwen/`) | none |
 | Hybrid retrieval | COMPLETE AND VERIFIED | text, SigLIP and ColSmol hybrids evaluated with paired tests | none |
 | Reranking | COMPLETE AND VERIFIED | cross-encoder on three hybrids | none |
-| Caption-based retrieval | PENDING GPU | code, configs and unit tests exist; no captions generated | Kaggle stage `captions` |
+| Caption-based retrieval | COMPLETE AND VERIFIED | SmolVLM-500M and Qwen3-VL-4B captions for all 1,360 pages (`results_kaggle_smol_captions/`, `results_kaggle_qwen_captions/`) | none |
 | Grounded generation | SmolVLM-500M evaluated; Qwen3-VL-2B GPU run and CPU scoring COMPLETE; 4B/8B PENDING GPU | `results/generation/`; 240 answers reproduced exactly in a repeat run | Kaggle stages `generation`, `generation_8b` |
 | Citation verification | IMPLEMENTED; not informative for SmolVLM-500M | parser and metrics unit-tested; the model cites a page in at most 10% of answers | re-assess with imported Qwen3-VL-2B results |
 | Retrieval evaluation | COMPLETE AND VERIFIED | metrics, strata (modality, query origin), bootstrap, paired tests | none |
@@ -25,10 +25,10 @@ Statuses: COMPLETE AND VERIFIED, IMPLEMENTED BUT NOT VERIFIED, PARTIALLY IMPLEME
 | Ablation experiments | PARTIALLY COMPLETE | retrieval ablations done; generation ablations (pages, resolution, text budget, model size) PENDING GPU | Kaggle stage `ablations` |
 | FastAPI | COMPLETE AND VERIFIED | `tests/test_api.py`, manual endpoint check in session 2 | none |
 | Streamlit | IMPLEMENTED BUT NOT VERIFIED | loaded headless with AppTest in session 2; no test in the suite | optional AppTest-based test |
-| Docker | COMPLETE AND VERIFIED in CI | CI run 39056801094: image built, `/health` returned `status: ok` (mock generator); never built locally | none |
-| CI | COMPLETE AND VERIFIED | run 39056801094 on `63eaadd`: Ruff lint and format, 45 tests on Python 3.11 and 3.12, Docker job all passed | none |
-| Kaggle runner | IMPLEMENTED; dry-run tested; first submission recorded in KAGGLE_HANDOFF.md | `tests/test_kaggle_runner.py` runs the whole control flow with stubbed commands | import results when the job finishes |
-| README/documentation | COMPLETE for all local results | README, architecture, datasets, evaluation, research audit, experiments | add GPU findings after import |
+| Docker | COMPLETE AND VERIFIED in CI | CI run 49099260740: image built and API smoke test passed (mock generator); never built locally | none |
+| CI | COMPLETE AND VERIFIED | run 49099260740 on `fc11731`: Ruff lint and format, offline tests on Python 3.11 and 3.12, Docker job all passed | none |
+| Kaggle runner | COMPLETE AND VERIFIED for `data`, `retrieval` and `captions`; `generation` and `ablations` only dry-run tested | imported sessions in [experiments.md](experiments.md); `tests/test_kaggle_runner.py` runs the control flow with stubbed commands | run the generation stages |
+| README/documentation | COMPLETE for all imported results | README, architecture, datasets, evaluation, research audit, experiments | add 4B/8B generation and ablation findings after import |
 
 ## Session history
 
@@ -55,7 +55,7 @@ Statuses: COMPLETE AND VERIFIED, IMPLEMENTED BUT NOT VERIFIED, PARTIALLY IMPLEME
 - **Latency numbers are single-run.** Local retrieval timings come from one process at a load average of about 6.
 - **`pad_token_id` warning from transformers (harmless).** Loading SmolVLM or ColSmol prints `Model config: pad_token_id must be None or an integer within the vocabulary (between 0 and 31999), got 128002`. Traced on 2026-10-11: it is raised inside `PretrainedConfig.to_diff_dict`, which builds a default `SmolVLMConfig` (class default `pad_token_id=128002`, inherited from Idefics3, and a default 32,000-token text config) only to print a config diff. The loaded model is not affected: `text_config.pad_token_id` is 2, `text_config.vocab_size` is 49,280, the generation config uses pad 2 and end-of-sequence 49,279, the tokenizer agrees, and the model code reads the padding index from `text_config`. Generation runs with batch size 1, so no padding is applied in any case. No configuration change is needed.
 - **MPS allocator cache growth (fixed).** Before the fix in `TransformersVLM.generate`, the MPS buffer cache grew with every distinct prompt length and reached 15.4 GB after about 170 prompts with SmolVLM-500M. The cache is now released after each generation; the same run holds at 3.6 GB.
-- Model revisions are not pinned locally. The Kaggle runner records the commit of every model it used.
+- Only the Qwen3-VL-2B generation configs pin a model revision. The Kaggle runner records the commit of every model it used.
 
 ## Resume commands
 
@@ -67,7 +67,7 @@ find .git src tests configs docs app kaggle results artifacts data .venv -type f
 chflags nohidden .venv/lib/python3.12/site-packages/*.pth
 
 # 2. Verify
-PYTHONPATH=src make test && make lint   # expect 42 passed, ruff clean
+PYTHONPATH=src make test && make lint   # expect 87 passed, ruff clean
 git status --short && git log --oneline -5
 
 # 3. Check resources before any model run
