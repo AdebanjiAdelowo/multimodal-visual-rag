@@ -95,7 +95,7 @@ The full protocol and the known weaknesses of each automatic metric are in [docs
 
 ## Results
 
-The MPS retrieval and SmolVLM runs used an Apple M3 Pro with 18 GB of memory. Qwen3-VL-2B generation ran on a Colab Tesla T4; scoring ran locally on CPU. Brackets are 95% bootstrap intervals. The complete tables, including every paired comparison, are generated from the result files into [results/SUMMARY.md](results/SUMMARY.md). Experiments that need a CUDA GPU (ColQwen2, caption-based retrieval, larger generators) are listed with their commands in [docs/experiments.md](docs/experiments.md).
+The MPS retrieval and SmolVLM runs used an Apple M3 Pro with 18 GB of memory. Qwen3-VL-2B generation ran on a Colab Tesla T4; scoring ran locally on CPU. Brackets are 95% bootstrap intervals. The complete tables, including every paired comparison, are generated from the result files into [results/SUMMARY.md](results/SUMMARY.md). ColQwen2, CLIP and caption-based retrieval ran on Kaggle T4 GPUs and are reported under [Kaggle T4 retrieval](#kaggle-t4-retrieval). Commands for every experiment are in [docs/experiments.md](docs/experiments.md).
 
 ### Retrieval
 
@@ -113,7 +113,7 @@ Full corpus: 1,360 pages, 215 queries.
 | BM25 + dense OCR + SigLIP2 at equal weight (RRF) | 0.168 | 0.459 | 0.664 | 0.556 [0.525, 0.588] | 0.687 | 0.353 | 0.532 | 0.586 | 23 |
 | SigLIP2 base, 224 px, one vector per page | 0.034 | 0.072 | 0.103 | 0.094 [0.071, 0.119] | 0.176 | 0.023 | 0.084 | 0.107 | 9.8 |
 
-Findings, with paired bootstrap differences in nDCG@10 over the same queries:
+Findings for the strategies in this table, with paired bootstrap differences in nDCG@10 over the same queries:
 
 - **Image-based retrieval did not beat text retrieval on visually grounded questions (RQ1).** On the 119 queries whose evidence includes a table, chart, infographic or image, ColSmol late interaction scores 0.572 against 0.630 for dense OCR text (-0.057 [-0.111, -0.010], p = 0.018). The pages are born-digital textbook pages on which OCR is close to perfect, so this result should not be extended to scans or photographs.
 - **The kind of visual embedding matters far more than its presence (RQ2).** A single 224 px SigLIP2 vector per page is close to unusable for this task (0.094), while patch-level late interaction with a much smaller model reaches 0.608 (+0.514 [+0.469, +0.559]). OCR text from Tesseract matches the parser text shipped with the dataset (+0.002 [-0.007, +0.010]).
@@ -136,6 +136,28 @@ ColQwen2 reached 0.739 nDCG@10, compared with 0.664 for dense OCR and
 queries. ColQwen2 outperformed dense OCR on this benchmark, reversing the
 ordering observed for ColSmol. These quality comparisons pair query IDs
 across sessions. See the [ColQwen2 results](results_kaggle_colqwen/SUMMARY.md).
+
+#### Caption-based retrieval
+
+Two vision-language models each wrote a short caption for all 1,360 pages, and the
+captions were indexed as text in place of OCR. nDCG@10 over the same 215 queries:
+
+| Text source | BM25 | Dense (bge-small) | Dense, visual queries | Dense, text-only queries |
+|---|---|---|---|---|
+| Tesseract OCR | 0.633 [0.594, 0.673] | 0.664 [0.631, 0.698] | 0.632 | 0.704 |
+| Qwen3-VL-4B captions | 0.465 [0.420, 0.508] | 0.522 [0.484, 0.563] | 0.577 | 0.455 |
+| SmolVLM-500M captions | 0.283 [0.243, 0.322] | 0.335 [0.295, 0.374] | 0.341 | 0.327 |
+
+- **The captioning model matters.** With dense retrieval, Qwen3-VL-4B captions score
+  +0.188 [+0.147, +0.229] over SmolVLM-500M captions.
+- **Captions do not replace OCR on these pages (RQ2).** Dense Qwen captions trail dense
+  OCR by 0.142 [0.103, 0.182]. The gap is 0.055 [0.006, 0.107] on queries with visual
+  evidence and 0.249 [0.189, 0.311] on text-only queries.
+- **On visual queries, Qwen captions and ColSmol are not separable**
+  (+0.004 [-0.050, +0.058]).
+
+See the [Qwen3-VL-4B caption results](results_kaggle_qwen_captions/SUMMARY.md) and the
+[SmolVLM-500M caption results](results_kaggle_smol_captions/SUMMARY.md).
 
 ### Generation
 
