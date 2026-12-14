@@ -117,19 +117,20 @@ text-hybrid retrieval, greedy decoding). Split it into these sessions so the
 Build the source and kernel folders with `make kaggle-kernel`, upload the
 private source dataset using
 `python kaggle/kaggle_ipv4.py datasets version -p kaggle/build/dataset -m "source at <commit>"`,
-set the listed `STAGES` in `kaggle/build/kernel/run_gpu.py`, and submit with
-`make kaggle-submit KAGGLE_PYTHON=/opt/anaconda3/bin/python`. The runner's
+prepare a private stage-specific kernel runner, and submit with
+`kaggle kernels push -p <kernel-folder> --accelerator NvidiaTeslaT4`. The runner's
 command-start budget defaults to 10.5 hours; Kaggle's batch-session limit is
 12 hours. The output archive is checkpointed after every command. Validate the
 archive and provenance before importing any results, following `kaggle/README.md`.
 
-Resource preflight: Kaggle quota was 15.46 GPU-hours on the first check and
-14.50 GPU-hours on the latest check on 2026-12-14;
-`adebanjiadelowo/clsd-gate2-fix` changed from QUEUED to RUNNING. Do not start
-either session until that job and any other queued/running GPU job have ended
-and the remaining quota is checked again. The project planning estimate for all
-remaining work is 8–14 single-T4 GPU-hours; if the refreshed quota cannot cover
-the approved cap, leave the experiments pending.
+Resource preflight on 2026-12-14: the CLSD job completed and Kaggle reported
+14.19 GPU-hours remaining. The private source dataset version now records
+commit `e43298ce8e6c49e248def23b1c57bda7e8dd3fb4`. The generation/ablation
+kernel `adebanjiadelowo/multimodal-visual-rag-generation-and-ablations` is
+running. Its startup preflight measured 2,513.1 GB free scratch, 19.5 GB free
+working space, and two Tesla T4 GPUs with 14,912 MiB free each; `mmrag hw`
+reported 31.3 GB RAM. OCR is in progress. Hold the separate 8B session until
+this session ends, then recheck the quota against the approved total cap.
 
 Approximate downloads on a fresh Kaggle cache are 0.5 GB for the corpus plus
 1.0, 4.0 and 8.3 GB of weights for the 500M/2B/4B session (about 13.8 GB
