@@ -93,6 +93,52 @@ The [paired comparison](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) use
 
 The remaining experiments are the same-hardware generation comparison (including Qwen3-VL-4B and 8B) and the generation ablations. They need a CUDA GPU: the 4B and 8B generators do not fit in 18 GB of unified memory alongside other work. `kaggle/run_gpu.py` runs all of them and writes to `results_t4/`, leaving the local `results/` untouched.
 
+## Generation closeout preflight, 2026-12-14
+
+No generation or ablation job is recorded in the Kaggle account. The old
+`multimodal-visual-rag-gpu` kernel returns 404. The private
+`multimodal-visual-rag-src` dataset is present (477 KB; last updated 2026-12-05).
+Its source commit is `3cb7c0`; the current code adds two caption-pair comparisons
+to `src/mmrag/eval/report.py`. Build and upload a new private dataset version
+from the closeout commit so the archived summary uses the current report code.
+The imported retrieval and caption results remain reusable; no retrieval or
+captioning rerun is needed.
+
+The remaining work uses the existing runner and the default matched protocol
+(60 answerable questions, 60 evidence-withheld, 30 out-of-domain, seed 13,
+text-hybrid retrieval, greedy decoding). Split it into these sessions so the
+8B run has its own time and disk budget:
+
+| Session | `STAGES` in the Kaggle runner copy | Work |
+|---|---|---|
+| Generation and ablations | `["data", "generation", "ablations"]` | Rebuild benchmark/OCR, run the three-model matched T4 comparison, then eight Qwen3-VL-4B ablations. |
+| 8B comparison | `["data", "generation_8b"]` | Rebuild benchmark/OCR, then run Qwen3-VL-8B in 4-bit. |
+
+Build the source and kernel folders with `make kaggle-kernel`, upload the
+private source dataset using
+`python kaggle/kaggle_ipv4.py datasets version -p kaggle/build/dataset -m "source at <commit>"`,
+set the listed `STAGES` in `kaggle/build/kernel/run_gpu.py`, and submit with
+`make kaggle-submit KAGGLE_PYTHON=/opt/anaconda3/bin/python`. The runner's
+command-start budget defaults to 10.5 hours; Kaggle's batch-session limit is
+12 hours. The output archive is checkpointed after every command. Validate the
+archive and provenance before importing any results, following `kaggle/README.md`.
+
+Resource preflight: Kaggle quota was 15.46 GPU-hours on the first check and
+14.50 GPU-hours on the latest check on 2026-12-14;
+`adebanjiadelowo/clsd-gate2-fix` changed from QUEUED to RUNNING. Do not start
+either session until that job and any other queued/running GPU job have ended
+and the remaining quota is checked again. The project planning estimate for all
+remaining work is 8–14 single-T4 GPU-hours; if the refreshed quota cannot cover
+the approved cap, leave the experiments pending.
+
+Approximate downloads on a fresh Kaggle cache are 0.5 GB for the corpus plus
+1.0, 4.0 and 8.3 GB of weights for the 500M/2B/4B session (about 13.8 GB
+total), or 0.5 GB plus 16.3 GB of Qwen3-VL-8B weights for the separate 8B
+session (about 16.8 GB total). The 8B model uses about 6 GB of T4 VRAM in
+4-bit, with additional activation memory; the T4 has 16 GB. Recheck Kaggle
+temporary disk availability before downloading. These estimates exclude
+packages and intermediate outputs.
+
 ## Kaggle workload audit, 2026-12-04
 
 Kaggle reported 4.50 of 30 GPU-hours remaining, with the next refresh listed
