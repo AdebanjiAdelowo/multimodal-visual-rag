@@ -56,7 +56,7 @@ A 400-page pool corpus for a smaller local version of this experiment can be bui
 |---|---|---|
 | SmolVLM-500M, four evidence modes + oracle, 60 answerable, 60 evidence-withheld, 30 out-of-domain | DONE (local, MPS) | `results/generation/vidore_v3_computer_science/` |
 | Qwen3-VL-2B, four evidence modes + oracle, matched to the SmolVLM questions and retrieved pages | DONE (Colab T4) | [540 verified generations and offline scoring](COLAB_HANDOFF.md#benchmark-run-imported-2026-10-25) |
-| Same-hardware comparison of SmolVLM-500M, Qwen3-VL-2B and Qwen3-VL-4B on a T4 | PENDING (GPU) | Kaggle stage `generation` |
+| Same-hardware comparison of SmolVLM-500M, Qwen3-VL-2B and Qwen3-VL-4B on a T4 | DONE except Qwen3-VL-4B image+text (CUDA out of memory) | [`results_kaggle_generation/`](../results_kaggle_generation/SUMMARY.md) |
 | Qwen3-VL-8B in 4-bit, same design | PENDING (GPU) | Kaggle stage `generation_8b` |
 
 Local command:
@@ -85,7 +85,7 @@ The [paired comparison](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) use
 | Text context budget | PENDING (GPU) | `--max-chars 800`, `5000` |
 | Direct model vs RAG | DONE for SmolVLM-500M and Qwen3-VL-2B | `*_closed_book` vs `*_rag` systems in the [results summary](../results/SUMMARY.md) |
 | SmolVLM-500M vs Qwen3-VL-2B, matched questions and evidence | DONE | [Paired results](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) |
-| Comparison including Qwen3-VL-4B and 8B | PENDING (GPU) | Kaggle stages `generation` and `generation_8b` |
+| Comparison including Qwen3-VL-4B and 8B | 4B DONE except image+text; 8B PENDING (GPU) | [`results_kaggle_generation/`](../results_kaggle_generation/SUMMARY.md); Kaggle stage `generation_8b` |
 | Query origin (human vs synthetic) | DONE | origin table in the results summary |
 | Qualitative failure cases with source references | DONE for the Colab study | [Raw-answer and source-page audit](QWEN3VL_2B_FAILURE_AUDIT.md); Kaggle cases require verified outputs |
 
@@ -149,6 +149,42 @@ command-start budget and a 16,200-second API timeout. Runner SHA-256:
 `c6cf5794c7049d18717497e584d2c0f1395fd94662632f4aa3f2484dd37f6a1c`. The
 ablations and the 8B comparison run in later sessions, sized from this
 session's measured 4B timings.
+
+Result: the kernel finished `COMPLETE` after 2.79 hours of session time on a
+Tesla T4 (two were attached; the runner uses one). The archive SHA-256 is
+`810ba336c3c3c1d546341e0e014bd5d5dbdb7f61a028d3b90d634244fd4b08f1`, all 45
+entries of its `SHA256SUMS` pass, and `mmrag report` rebuilt locally from the
+imported files reproduces its `SUMMARY.md` byte for byte. Eleven of the twelve
+systems and the three image oracles completed with 150 records each.
+`qwen3vl_4b_image_text_rag` failed on its first record with
+`torch.OutOfMemoryError`: 13.60 GiB was allocated on the 14.56 GiB GPU 0
+during attention over three 1,024-pixel pages plus 7,500 characters of OCR
+text, and no records were written. The results are in
+[`results_kaggle_generation/`](../results_kaggle_generation/SUMMARY.md) with
+[provenance](../results_kaggle_generation/provenance.json); the per-question
+runs are in the ignored `artifacts/runs_kaggle_generation/`.
+
+Measured minutes per system (150 records, including model loading):
+
+| Generator | Closed book | Text RAG | Image RAG (+ oracle) | Image + text RAG |
+|---|---|---|---|---|
+| SmolVLM-500M | 5.6 | 9.5 | 11.2 | 11.0 |
+| Qwen3-VL-2B | 6.5 | 11.4 | 22.4 | 22.9 |
+| Qwen3-VL-4B | 3.8 | 11.4 | 28.8 | out of memory |
+
+The data stage took 21 minutes. Headline paired differences in token F1 on
+the 60 answerable questions (candidate minus closed book, 95% bootstrap
+interval): text RAG +0.115 [+0.047, +0.188] for Qwen3-VL-4B, +0.043
+[-0.001, +0.086] for Qwen3-VL-2B and +0.093 [+0.031, +0.160] for SmolVLM-500M;
+image RAG +0.112 [+0.049, +0.179] for Qwen3-VL-4B, with intervals that include
+zero for the two smaller generators. Text and image evidence are not
+distinguishable for any of the three generators. Qwen3-VL-4B abstains more
+than the smaller models when evidence is withheld (0.550 for both text and
+image RAG, against 0.150 to 0.250 for Qwen3-VL-2B and at most 0.017 for
+SmolVLM-500M).
+
+The SmolVLM-500M closed-book and text-RAG token F1 (0.252 and 0.345) match
+the local MPS run (0.251 and 0.343) to within 0.002.
 
 Approximate downloads on a fresh Kaggle cache are 0.5 GB for the corpus plus
 1.0, 4.0 and 8.3 GB of weights for the 500M/2B/4B session (about 13.8 GB

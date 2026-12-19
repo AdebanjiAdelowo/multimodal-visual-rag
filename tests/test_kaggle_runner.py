@@ -72,6 +72,10 @@ def test_dry_run_writes_verifiable_archive_and_respects_budget(monkeypatch, tmp_
         MMRAG_GENERATORS="smolvlm_500m,qwen3vl_2b",
     )
     (tmp_path / "working").mkdir()
+    # Report ample disk so the result does not depend on the test machine's free space.
+    monkeypatch.setattr(
+        runner.shutil, "disk_usage", lambda _path: types.SimpleNamespace(free=100 * 1024**3)
+    )
     repo = tmp_path / "temp" / "multimodal-visual-rag"
     calls = []
 

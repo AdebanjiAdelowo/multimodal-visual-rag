@@ -1,0 +1,237 @@
+{
+  "system": "qwen3vl_2b_image_rag__oracle",
+  "config": {
+    "name": "qwen3vl_2b_image_rag",
+    "vlm": {
+      "backend": "transformers",
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+      "dtype": "float16",
+      "load_in_4bit": false,
+      "max_new_tokens": 160,
+      "device": "cuda"
+    },
+    "evidence": {
+      "mode": "image",
+      "max_pages": 3,
+      "image_max_side": 1024,
+      "text_source": "ocr_tesseract",
+      "max_chars_per_page": 2500
+    }
+  },
+  "conditions": {
+    "answerable": {
+      "n": 60,
+      "abstain_rate": {
+        "mean": 0.03333333333333333,
+        "lo": 0.0,
+        "hi": 0.08333333333333333,
+        "n": 60
+      },
+      "token_f1": {
+        "mean": 0.356621437815712,
+        "lo": 0.3023091809396802,
+        "hi": 0.41377099251956284,
+        "n": 60
+      },
+      "token_recall": {
+        "mean": 0.4177489730752032,
+        "lo": 0.35101854903102314,
+        "hi": 0.4874736590673524,
+        "n": 60
+      },
+      "rouge_l": {
+        "mean": 0.28788386917632247,
+        "lo": 0.23744504903505192,
+        "hi": 0.34010697071314444,
+        "n": 60
+      },
+      "boolean_accuracy": {
+        "mean": 0.8333333333333334,
+        "lo": 0.5,
+        "hi": 1.0,
+        "n": 6
+      },
+      "answer_entailment": {
+        "mean": 0.32062879502627767,
+        "lo": 0.21326683967421559,
+        "hi": 0.4319079044248913,
+        "n": 60
+      },
+      "faithfulness": {
+        "mean": 0.36902670495614914,
+        "lo": 0.2932353188476224,
+        "hi": 0.44905363278573157,
+        "n": 58
+      },
+      "unsupported": {
+        "mean": 0.6724137931034483,
+        "lo": 0.5517241379310345,
+        "hi": 0.7931034482758621,
+        "n": 58
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 47
+      },
+      "citation_recall": {
+        "mean": 0.514367816091954,
+        "lo": 0.42528735632183906,
+        "hi": 0.6063218390804598,
+        "n": 58
+      },
+      "has_citation": {
+        "mean": 0.8103448275862069,
+        "lo": 0.7068965517241379,
+        "hi": 0.896551724137931,
+        "n": 58
+      },
+      "invalid_citation": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 60
+      },
+      "gold_in_context": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 60
+      },
+      "subset:visual": {
+        "n": 33,
+        "token_f1": {
+          "mean": 0.35097623916775933,
+          "lo": 0.28357759993315224,
+          "hi": 0.421820954303991,
+          "n": 33
+        },
+        "rouge_l": {
+          "mean": 0.2731864626511258,
+          "lo": 0.21321505852991218,
+          "hi": 0.34263091775358007,
+          "n": 33
+        },
+        "answer_entailment": {
+          "mean": 0.3553200381689804,
+          "lo": 0.20577571258613853,
+          "hi": 0.5002452943623983,
+          "n": 33
+        },
+        "abstained": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 33
+        }
+      },
+      "subset:text_only": {
+        "n": 27,
+        "token_f1": {
+          "mean": 0.36352112505209866,
+          "lo": 0.2758914157560758,
+          "hi": 0.45655239675239634,
+          "n": 27
+        },
+        "rouge_l": {
+          "mean": 0.3058473660404517,
+          "lo": 0.22616310293891317,
+          "hi": 0.394658789663051,
+          "n": 27
+        },
+        "answer_entailment": {
+          "mean": 0.2782283867407521,
+          "lo": 0.12691146031009137,
+          "hi": 0.44181549939147996,
+          "n": 27
+        },
+        "abstained": {
+          "mean": 0.07407407407407407,
+          "lo": 0.0,
+          "hi": 0.18518518518518517,
+          "n": 27
+        }
+      },
+      "subset:gold_in_context": {
+        "n": 60,
+        "token_f1": {
+          "mean": 0.356621437815712,
+          "lo": 0.3023091809396802,
+          "hi": 0.41377099251956284,
+          "n": 60
+        },
+        "rouge_l": {
+          "mean": 0.28788386917632247,
+          "lo": 0.23744504903505192,
+          "hi": 0.34010697071314444,
+          "n": 60
+        },
+        "answer_entailment": {
+          "mean": 0.32062879502627767,
+          "lo": 0.21326683967421559,
+          "hi": 0.4319079044248913,
+          "n": 60
+        },
+        "abstained": {
+          "mean": 0.03333333333333333,
+          "lo": 0.0,
+          "hi": 0.08333333333333333,
+          "n": 60
+        }
+      }
+    }
+  },
+  "confidence": {
+    "signal": "mean_token_logprob",
+    "auroc_gold_in_context": NaN,
+    "n": 58
+  },
+  "systems": {
+    "model": {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "device": "cuda",
+      "dtype": "float16",
+      "load_in_4bit": false,
+      "params_m": 2127.5,
+      "weights_mb": 4057.9
+    },
+    "generation_latency_s": {
+      "mean": 5.725728934816653,
+      "lo": 4.988643160695808,
+      "hi": 6.483307989604983,
+      "n": 60
+    },
+    "input_tokens": {
+      "mean": 2162.6666666666665,
+      "lo": 2003.8433333333332,
+      "hi": 2311.503333333333,
+      "n": 60
+    },
+    "output_tokens": {
+      "mean": 81.81666666666666,
+      "lo": 66.34916666666666,
+      "hi": 96.68499999999999,
+      "n": 60
+    },
+    "peak_rss_mb": 9748.2,
+    "cuda_allocated_mb": 4466.0,
+    "cuda_peak_allocated_mb": 5929.7
+  },
+  "retrieval": "hybrid_text",
+  "corpus": "vidore_v3_computer_science",
+  "seed": 13,
+  "hardware": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "python": "3.13.16",
+    "cpu_count": 4,
+    "ram_gb": 31.3,
+    "torch": "2.11.0+cu130",
+    "device": "cuda",
+    "gpu": "Tesla T4",
+    "gpu_mem_gb": 14.6
+  },
+  "faithfulness_text_source": "parser_markdown"
+}
