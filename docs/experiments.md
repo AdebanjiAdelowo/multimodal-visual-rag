@@ -56,7 +56,7 @@ A 400-page pool corpus for a smaller local version of this experiment can be bui
 |---|---|---|
 | SmolVLM-500M, four evidence modes + oracle, 60 answerable, 60 evidence-withheld, 30 out-of-domain | DONE (local, MPS) | `results/generation/vidore_v3_computer_science/` |
 | Qwen3-VL-2B, four evidence modes + oracle, matched to the SmolVLM questions and retrieved pages | DONE (Colab T4) | [540 verified generations and offline scoring](COLAB_HANDOFF.md#benchmark-run-imported-2026-10-25) |
-| Same-hardware comparison of SmolVLM-500M, Qwen3-VL-2B and Qwen3-VL-4B on a T4 | DONE except Qwen3-VL-4B image+text (CUDA out of memory) | [`results_kaggle_generation/`](../results_kaggle_generation/SUMMARY.md) |
+| Same-hardware comparison of SmolVLM-500M, Qwen3-VL-2B and Qwen3-VL-4B on a T4 | DONE | [`results_kaggle_generation/`](../results_kaggle_generation/SUMMARY.md); Qwen3-VL-4B image+text in [`results_kaggle_ablations/`](../results_kaggle_ablations/SUMMARY.md), split over two T4s |
 | Qwen3-VL-8B in 4-bit, same design | PENDING (GPU) | Kaggle stage `generation_8b` |
 
 Local command:
@@ -80,18 +80,18 @@ The [paired comparison](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) use
 | Text vs visual embeddings; single-vector vs late interaction | DONE | `dense_ocr` vs `visual_siglip` vs `late_colsmol` |
 | Fusion weight of the visual component | DONE | `hybrid_text_siglip` vs `hybrid_text_siglip_w025` |
 | Reranking on/off (multimodal hybrid) | DONE | `hybrid_text_colsmol` vs `hybrid_text_colsmol_rerank`, `hybrid_text_siglip` vs `hybrid_text_siglip_rerank` |
-| Number of pages given to the generator | PENDING (GPU) | `--max-pages 1`, `2`, `5` on `eval-generation` |
-| Image resolution | PENDING (GPU) | `--image-max-side 512`, `768`, `1536` |
-| Text context budget | PENDING (GPU) | `--max-chars 800`, `5000` |
+| Number of pages given to the generator | DONE (Qwen3-VL-4B) | `__k1`, `__k2`, `__k5` in [`results_kaggle_ablations/`](../results_kaggle_ablations/SUMMARY.md) |
+| Image resolution | DONE for 512 and 768 px; 1,536 px out of memory on two T4s | `__s512`, `__s768` in [`results_kaggle_ablations/`](../results_kaggle_ablations/SUMMARY.md) |
+| Text context budget | DONE (Qwen3-VL-4B) | `__c800`, `__c5000` in [`results_kaggle_ablations/`](../results_kaggle_ablations/SUMMARY.md) |
 | Direct model vs RAG | DONE for SmolVLM-500M and Qwen3-VL-2B | `*_closed_book` vs `*_rag` systems in the [results summary](../results/SUMMARY.md) |
 | SmolVLM-500M vs Qwen3-VL-2B, matched questions and evidence | DONE | [Paired results](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) |
-| Comparison including Qwen3-VL-4B and 8B | 4B DONE except image+text; 8B PENDING (GPU) | [`results_kaggle_generation/`](../results_kaggle_generation/SUMMARY.md); Kaggle stage `generation_8b` |
+| Comparison including Qwen3-VL-4B and 8B | 4B DONE; 8B PENDING (GPU) | [`results_kaggle_generation/`](../results_kaggle_generation/SUMMARY.md); Kaggle stage `generation_8b` |
 | Query origin (human vs synthetic) | DONE | origin table in the results summary |
 | Qualitative failure cases with source references | DONE for the Colab study | [Raw-answer and source-page audit](QWEN3VL_2B_FAILURE_AUDIT.md); Kaggle cases require verified outputs |
 
 ## Why runs are pending
 
-The remaining experiments are the same-hardware generation comparison (including Qwen3-VL-4B and 8B) and the generation ablations. They need a CUDA GPU: the 4B and 8B generators do not fit in 18 GB of unified memory alongside other work. `kaggle/run_gpu.py` runs all of them and writes to `results_t4/`, leaving the local `results/` untouched.
+The remaining experiments are Qwen3-VL-8B in 4-bit (Kaggle stage `generation_8b`) and the 1,536-pixel image-resolution ablation, which ran out of memory on GPU 0 even with Qwen3-VL-4B split over two T4s. They need a CUDA GPU: the 4B and 8B generators do not fit in 18 GB of unified memory alongside other work. `kaggle/run_gpu.py` runs them and writes to `results_<tag>/`, leaving the local `results/` untouched.
 
 ## Generation closeout preflight, 2026-12-14
 
@@ -203,6 +203,45 @@ from the measured 4B timings. Runner SHA-256:
 `e97dfd2b73f2d4f5b5987b5b1094e8fced9461cf2d62dee5d5595f26a07028a2`.
 The source dataset was updated to `c7bafca` and checked after upload. The
 Qwen3-VL-8B session follows once this one is imported.
+
+Result: the kernel finished `COMPLETE` after 2.57 hours of session time. The
+archive SHA-256 is
+`46097589254487b4eb55754a039b337551c31f48e54a0037d72ec3269817e96a`, all 30
+entries of its `SHA256SUMS` pass, and `mmrag report` rebuilt locally from the
+imported files reproduces its tables (the committed `SUMMARY.md` adds the
+ablation comparisons below). Every system records `device_map: balanced` over
+two devices. The 120 answerable and evidence-withheld answers of the repeated
+`qwen3vl_4b_image_rag` baseline are identical to the single-T4 answers from
+`mmrag-generation-closeout/1`, so splitting the model did not change its
+output. `qwen3vl_4b_image_text_rag` completed all 150 records (33.5 minutes).
+Nine of ten commands completed; `--image-max-side 1536` failed on its first
+record with `torch.OutOfMemoryError` on GPU 0 (13.18 GiB allocated), where the
+vision encoder runs, so that point remains open. The results are in
+[`results_kaggle_ablations/`](../results_kaggle_ablations/SUMMARY.md) with
+[provenance](../results_kaggle_ablations/provenance.json); the per-question
+runs are in the ignored `artifacts/runs_kaggle_ablations/`.
+
+Paired differences in token F1 on the 60 answerable questions (candidate
+minus baseline, 95% bootstrap interval). Baselines are Qwen3-VL-4B with 3 pages
+at 1,024 px (image) or 2,500 characters per page (text):
+
+| Change | All | Visual | Text-only |
+|---|---|---|---|
+| 3 -> 1 page | -0.156 [-0.221, -0.093] | -0.144 [-0.216, -0.079] | -0.171 [-0.292, -0.059] |
+| 3 -> 2 pages | -0.047 [-0.090, -0.009] | -0.039 [-0.085, -0.004] | -0.056 [-0.136, +0.013] |
+| 3 -> 5 pages | +0.033 [+0.007, +0.062] | +0.016 [-0.008, +0.040] | +0.055 [+0.009, +0.111] |
+| 1,024 -> 512 px | -0.032 [-0.068, +0.003] | +0.014 [-0.030, +0.059] | -0.088 [-0.140, -0.039] |
+| 1,024 -> 768 px | -0.029 [-0.059, -0.002] | -0.028 [-0.075, +0.013] | -0.030 [-0.064, +0.001] |
+| 2,500 -> 800 characters | -0.188 [-0.265, -0.117] | -0.084 [-0.155, -0.022] | -0.315 [-0.447, -0.188] |
+| 2,500 -> 5,000 characters | +0.027 [-0.003, +0.066] | +0.026 [+0.001, +0.058] | +0.028 [-0.024, +0.105] |
+| text RAG -> image + text RAG | +0.007 [-0.038, +0.054] | -0.027 [-0.077, +0.017] | +0.049 [-0.030, +0.136] |
+| image RAG -> image + text RAG | +0.010 [-0.034, +0.059] | -0.043 [-0.098, +0.008] | +0.076 [+0.019, +0.157] |
+
+The 2,500-character and text-RAG baselines come from the single-T4 session,
+so those four rows pair answers across the two sessions; the image rows pair
+within this session. Mean generation time per answer rises with context: 2.4 s
+for 1 page, 7.7 s for 3 pages and 14.9 s for 5 pages, and 3.4, 4.4 and 7.7 s
+at 512, 768 and 1,024 px (split over two T4s).
 
 Approximate downloads on a fresh Kaggle cache are 0.5 GB for the corpus plus
 1.0, 4.0 and 8.3 GB of weights for the 500M/2B/4B session (about 13.8 GB
