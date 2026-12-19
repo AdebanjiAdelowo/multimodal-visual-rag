@@ -186,6 +186,24 @@ SmolVLM-500M).
 The SmolVLM-500M closed-book and text-RAG token F1 (0.252 and 0.345) match
 the local MPS run (0.251 and 0.343) to within 0.002.
 
+### Ablation session, 2026-12-19
+
+`adebanjiadelowo/mmrag-ablations-closeout/1` runs the runner from `c7bafca`
+with a session patch: tag `kaggle_ablations`, stages
+`data,generation,ablations`, and `MMRAG_VLM_DEVICE_MAP=balanced`, which splits
+Qwen3-VL-4B over the two attached T4s with unchanged weights, dtype and
+inputs. The generation stage repeats only `qwen3vl_4b_image_text_rag` on the
+matched protocol. The ablation stage runs the eight Qwen3-VL-4B variants
+(1, 2 and 5 pages; 512, 768 and 1,536 pixels; 800 and 5,000 characters) on
+60 answerable and 60 evidence-withheld questions, then repeats the 3-page,
+1,024-pixel image-RAG baseline under the same placement so that latency is
+comparable within the session. It is last, so the budget check drops it
+first. Budget 4.5 hours, API timeout 19,800 seconds, estimated 3.5 to 4 hours
+from the measured 4B timings. Runner SHA-256:
+`e97dfd2b73f2d4f5b5987b5b1094e8fced9461cf2d62dee5d5595f26a07028a2`.
+The source dataset was updated to `c7bafca` and checked after upload. The
+Qwen3-VL-8B session follows once this one is imported.
+
 Approximate downloads on a fresh Kaggle cache are 0.5 GB for the corpus plus
 1.0, 4.0 and 8.3 GB of weights for the 500M/2B/4B session (about 13.8 GB
 total), or 0.5 GB plus 16.3 GB of Qwen3-VL-8B weights for the separate 8B
