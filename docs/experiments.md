@@ -243,6 +243,18 @@ within this session. Mean generation time per answer rises with context: 2.4 s
 for 1 page, 7.7 s for 3 pages and 14.9 s for 5 pages, and 3.4, 4.4 and 7.7 s
 at 512, 768 and 1,024 px (split over two T4s).
 
+### Qwen3-VL-8B session, 2026-12-19
+
+`adebanjiadelowo/mmrag-generation-8b/1` runs the runner from `c7bafca` (the
+source dataset is unchanged since the ablation session) with a session patch:
+tag `kaggle_generation_8b`, stages `data,generation_8b`, one `eval-generation`
+command per system, and `MMRAG_VLM_DEVICE_MAP=balanced`, so the 4-bit NF4
+model is split over the two T4s as Qwen3-VL-4B was. It covers all four
+evidence modes plus the image oracle on the matched protocol. Budget 4.5
+hours, API timeout 19,800 seconds, estimated about 3 hours; 4-bit loading has
+not run on Kaggle before. Runner SHA-256:
+`e1be0c71e32e06fff63d564ac682cd5b6869b8af8ddf6f55a3c206a4aeed7ad4`.
+
 Approximate downloads on a fresh Kaggle cache are 0.5 GB for the corpus plus
 1.0, 4.0 and 8.3 GB of weights for the 500M/2B/4B session (about 13.8 GB
 total), or 0.5 GB plus 16.3 GB of Qwen3-VL-8B weights for the separate 8B
