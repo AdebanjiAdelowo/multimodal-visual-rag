@@ -126,11 +126,29 @@ archive and provenance before importing any results, following `kaggle/README.md
 Resource preflight on 2026-12-14: the CLSD job completed and Kaggle reported
 14.19 GPU-hours remaining. The private source dataset version now records
 commit `e43298ce8e6c49e248def23b1c57bda7e8dd3fb4`. The generation/ablation
-kernel `adebanjiadelowo/multimodal-visual-rag-generation-and-ablations` is
-running. Its startup preflight measured 2,513.1 GB free scratch, 19.5 GB free
+kernel `adebanjiadelowo/multimodal-visual-rag-generation-and-ablations` was
+launched. Its startup preflight measured 2,513.1 GB free scratch, 19.5 GB free
 working space, and two Tesla T4 GPUs with 14,912 MiB free each; `mmrag hw`
-reported 31.3 GB RAM. OCR is in progress. Hold the separate 8B session until
-this session ends, then recheck the quota against the approved total cap.
+reported 31.3 GB RAM.
+
+That session ended as `CANCEL_ACKNOWLEDGED` after 0.06 hours, during OCR (page
+300 of 1,360). Its checksum-verified archive holds only the session record, with
+the data stage `partial`. No generation ran, and the log gives no cause.
+
+### Generation session, 2026-12-19
+
+Kaggle reported 30.00 GPU-hours after the refresh. The source dataset version
+was downloaded and is identical to the tree of `e43298c`. The session
+`adebanjiadelowo/mmrag-generation-closeout/1` runs the runner from `e43298c`
+with a session patch: tag `kaggle_generation`, stages `data,generation`, one
+`eval-generation` command per system so each finished system is archived before
+the next starts, and `OMP_THREAD_LIMIT=1` for OCR. It covers SmolVLM-500M,
+Qwen3-VL-2B and Qwen3-VL-4B in all four evidence modes plus the image oracle,
+with the matched protocol above. It requests `NvidiaTeslaT4`, with a 3.75-hour
+command-start budget and a 16,200-second API timeout. Runner SHA-256:
+`c6cf5794c7049d18717497e584d2c0f1395fd94662632f4aa3f2484dd37f6a1c`. The
+ablations and the 8B comparison run in later sessions, sized from this
+session's measured 4B timings.
 
 Approximate downloads on a fresh Kaggle cache are 0.5 GB for the corpus plus
 1.0, 4.0 and 8.3 GB of weights for the 500M/2B/4B session (about 13.8 GB
