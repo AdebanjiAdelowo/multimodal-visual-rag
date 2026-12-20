@@ -57,7 +57,7 @@ A 400-page pool corpus for a smaller local version of this experiment can be bui
 | SmolVLM-500M, four evidence modes + oracle, 60 answerable, 60 evidence-withheld, 30 out-of-domain | DONE (local, MPS) | `results/generation/vidore_v3_computer_science/` |
 | Qwen3-VL-2B, four evidence modes + oracle, matched to the SmolVLM questions and retrieved pages | DONE (Colab T4) | [540 verified generations and offline scoring](COLAB_HANDOFF.md#benchmark-run-imported-2026-10-25) |
 | Same-hardware comparison of SmolVLM-500M, Qwen3-VL-2B and Qwen3-VL-4B on a T4 | DONE | [`results_kaggle_generation/`](../results_kaggle_generation/SUMMARY.md); Qwen3-VL-4B image+text in [`results_kaggle_ablations/`](../results_kaggle_ablations/SUMMARY.md), split over two T4s |
-| Qwen3-VL-8B in 4-bit, same design | PENDING (GPU) | Kaggle stage `generation_8b` |
+| Qwen3-VL-8B in 4-bit, same design | DONE | [`results_kaggle_generation_8b/`](../results_kaggle_generation_8b/SUMMARY.md), split over two T4s |
 
 Local command:
 
@@ -85,13 +85,13 @@ The [paired comparison](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) use
 | Text context budget | DONE (Qwen3-VL-4B) | `__c800`, `__c5000` in [`results_kaggle_ablations/`](../results_kaggle_ablations/SUMMARY.md) |
 | Direct model vs RAG | DONE for SmolVLM-500M and Qwen3-VL-2B | `*_closed_book` vs `*_rag` systems in the [results summary](../results/SUMMARY.md) |
 | SmolVLM-500M vs Qwen3-VL-2B, matched questions and evidence | DONE | [Paired results](../results/analysis/qwen3vl_2b_vs_smolvlm_500m.json) |
-| Comparison including Qwen3-VL-4B and 8B | 4B DONE; 8B PENDING (GPU) | [`results_kaggle_generation/`](../results_kaggle_generation/SUMMARY.md); Kaggle stage `generation_8b` |
+| Comparison including Qwen3-VL-4B and 8B | DONE | [`results_kaggle_generation/`](../results_kaggle_generation/SUMMARY.md), [`results_kaggle_ablations/`](../results_kaggle_ablations/SUMMARY.md), [`results_kaggle_generation_8b/`](../results_kaggle_generation_8b/SUMMARY.md); paired 8B vs 4B table under the 8B session below |
 | Query origin (human vs synthetic) | DONE | origin table in the results summary |
 | Qualitative failure cases with source references | DONE for the Colab study | [Raw-answer and source-page audit](QWEN3VL_2B_FAILURE_AUDIT.md); Kaggle cases require verified outputs |
 
 ## Why runs are pending
 
-The remaining experiments are Qwen3-VL-8B in 4-bit (Kaggle stage `generation_8b`) and the 1,536-pixel image-resolution ablation, which ran out of memory on GPU 0 even with Qwen3-VL-4B split over two T4s. They need a CUDA GPU: the 4B and 8B generators do not fit in 18 GB of unified memory alongside other work. `kaggle/run_gpu.py` runs them and writes to `results_<tag>/`, leaving the local `results/` untouched.
+The one remaining experiment is the 1,536-pixel image-resolution ablation, which ran out of memory on GPU 0 even with Qwen3-VL-4B split over two T4s. They need a CUDA GPU: the 4B and 8B generators do not fit in 18 GB of unified memory alongside other work. `kaggle/run_gpu.py` runs them and writes to `results_<tag>/`, leaving the local `results/` untouched.
 
 ## Generation closeout preflight, 2026-12-14
 
@@ -254,6 +254,38 @@ evidence modes plus the image oracle on the matched protocol. Budget 4.5
 hours, API timeout 19,800 seconds, estimated about 3 hours; 4-bit loading has
 not run on Kaggle before. Runner SHA-256:
 `e1be0c71e32e06fff63d564ac682cd5b6869b8af8ddf6f55a3c206a4aeed7ad4`.
+
+Result: the kernel finished `COMPLETE` after 1.98 hours of session time. The
+archive SHA-256 is
+`0c6fc91f874285af10c94561e45edd15cec2097d66dc1239cbe9db239c58f6cc`, all 17
+entries of its `SHA256SUMS` pass, and `mmrag report` rebuilt locally from the
+imported files reproduces its `SUMMARY.md` byte for byte. All four systems and
+the image oracle completed with 150 records each (closed book 6.8, text RAG
+14.9, image RAG with oracle 35.3 and image + text RAG 40.9 minutes), at
+Qwen3-VL-8B-Instruct revision `0c351dd01ed87e9c1b53cbc748cba10e6187ff3b`.
+Peak accelerator memory was 9.4 GB for image + text RAG. The results are in
+[`results_kaggle_generation_8b/`](../results_kaggle_generation_8b/SUMMARY.md)
+with [provenance](../results_kaggle_generation_8b/provenance.json); the
+per-question runs are in the ignored `artifacts/runs_kaggle_generation_8b/`.
+
+Within the 8B generator, text RAG adds +0.183 [+0.122, +0.247] token F1 over
+the closed book and image RAG +0.217 [+0.155, +0.281]; image and text evidence
+are not distinguishable overall (+0.033 [-0.017, +0.083]). Qwen3-VL-8B (4-bit)
+minus Qwen3-VL-4B (fp16), paired on the same 60 answerable questions and the
+same retrieved pages:
+
+| Evidence | All | Visual | Text-only |
+|---|---|---|---|
+| Closed book | -0.066 [-0.108, -0.025] | -0.061 [-0.115, -0.004] | -0.072 [-0.133, -0.017] |
+| Text RAG | +0.002 [-0.037, +0.041] | +0.011 [-0.049, +0.072] | -0.008 [-0.057, +0.043] |
+| Image RAG | +0.039 [+0.001, +0.078] | +0.041 [-0.003, +0.092] | +0.037 [-0.020, +0.103] |
+| Image + text RAG | +0.023 [-0.012, +0.061] | +0.039 [-0.006, +0.087] | +0.003 [-0.050, +0.065] |
+
+The 4B image + text answers come from the ablation session (split over two
+T4s); the other 4B answers come from the single-T4 generation session. The
+8B model differs from 4B in both size and precision, so these rows do not
+separate the two. With the evidence withheld, the 8B model abstains on 0.367
+to 0.417 of questions against 0.550 to 0.600 for 4B.
 
 Approximate downloads on a fresh Kaggle cache are 0.5 GB for the corpus plus
 1.0, 4.0 and 8.3 GB of weights for the 500M/2B/4B session (about 13.8 GB
