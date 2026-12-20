@@ -57,7 +57,7 @@ A batch job takes its settings from the defaults above, since a script kernel ha
 - `results_t4/`: metric JSON files and `SUMMARY.md`;
 - `artifacts/runs_t4/`: per-query records;
 - `captions/`: `caption_<model>.jsonl` for every captioner that finished, so the captions survive a later failure in the session;
-- `session_t4.json`: source commit, stage status and durations, failed and skipped commands, the protocol settings, the commit of every model used and the installed package versions;
+- `session_t4.json`: source commit, stage status and durations, failed and skipped commands, the protocol settings, the commit of every model used, installed package versions, and the startup disk/GPU preflight readings;
 - `SHA256SUMS`: a checksum for every file in the archive.
 
 The source copy, the benchmark and the model weights live in `/kaggle/temp`, so the notebook output holds only the archive. It contains no page images, OCR text or parser text. It does contain model-written captions of the pages, and the per-query generation records contain the benchmark's questions and reference answers. The benchmark pages and questions are CC-BY-4.0, and the archive is private notebook output.
@@ -92,4 +92,5 @@ git add results_t4 session_t4.json && git commit -m "Add T4 results"
 - Qwen3-VL-8B is loaded in 4-bit NF4 (about 6 GB).
 - ColQwen2 in float16 uses about 4.5 GB; the page index for 1,360 pages is stored in float16.
 - One generator is held in memory at a time. A command that fails (for example, out of memory) is recorded in `session_t4.json` and the remaining commands still run.
+- Before package installation or data/model downloads, the runner checks free scratch and working space plus free VRAM on a GPU with at least 14 GiB total memory. It stops before downloads if capacity is below the estimate for selected stages.
 - Package versions on Kaggle are not the ones pinned in `uv.lock`; the versions actually used are recorded in `session_t4.json`.

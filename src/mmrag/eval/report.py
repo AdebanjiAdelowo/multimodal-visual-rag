@@ -51,6 +51,14 @@ GENERATION_COMPARISONS = [
     ("text_rag", "image_rag", "text evidence vs image evidence"),
     ("text_rag", "image_text_rag", "adding page images to text evidence"),
     ("image_rag", "image_rag__oracle", "retrieved pages vs gold pages (image)"),
+    # Ablations against the default 3 pages at 1,024 px, and between text budgets.
+    ("image_rag", "image_rag__k1", "pages given to the generator: 3 -> 1"),
+    ("image_rag", "image_rag__k2", "pages given to the generator: 3 -> 2"),
+    ("image_rag", "image_rag__k5", "pages given to the generator: 3 -> 5"),
+    ("image_rag", "image_rag__s512", "image resolution: 1,024 -> 512 px"),
+    ("image_rag", "image_rag__s768", "image resolution: 1,024 -> 768 px"),
+    ("image_rag", "image_rag__s1536", "image resolution: 1,024 -> 1,536 px"),
+    ("text_rag__c800", "text_rag__c5000", "text budget per page: 800 -> 5,000 characters"),
 ]
 
 

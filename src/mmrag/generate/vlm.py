@@ -8,6 +8,7 @@ and differ only in the evidence modality.
 
 from __future__ import annotations
 
+import os
 import re
 import time
 from dataclasses import dataclass
@@ -47,6 +48,25 @@ def image_part(image) -> dict[str, Any]:
     return {"type": "image", "image": image}
 
 
+def resolve_device_map(
+    requested: str | None, device: str, n_gpus: int, load_in_4bit: bool
+) -> str | dict[str, int] | None:
+    """Where to place the model's weights; None means one `.to(device)` call.
+
+    `MMRAG_VLM_DEVICE_MAP=balanced` splits the layers evenly across every visible
+    CUDA device, for prompts whose activations do not fit on one 16 GB T4 next to
+    the weights. The weights, dtype and inputs are unchanged. It is ignored when
+    fewer than two GPUs are visible.
+    """
+    if requested and device == "cuda" and n_gpus > 1:
+        if requested not in ("balanced", "balanced_low_0", "sequential", "auto"):
+            raise ValueError(f"unsupported MMRAG_VLM_DEVICE_MAP: {requested!r}")
+        return requested
+    if load_in_4bit:
+        return {"": 0}
+    return None
+
+
 class TransformersVLM:
     """Any chat-template image-text-to-text model (SmolVLM, Qwen-VL, ...)."""
 
@@ -74,12 +94,17 @@ class TransformersVLM:
                 bnb_4bit_quant_type="nf4",
                 bnb_4bit_compute_dtype=torch.float16,
             )
-            kwargs["device_map"] = {"": 0}
+        n_gpus = torch.cuda.device_count() if self.device == "cuda" else 0
+        self._device_map = resolve_device_map(
+            os.environ.get("MMRAG_VLM_DEVICE_MAP"), self.device, n_gpus, cfg.load_in_4bit
+        )
+        if self._device_map is not None:
+            kwargs["device_map"] = self._device_map
         self.processor = AutoProcessor.from_pretrained(cfg.model, revision=cfg.revision)
         self.model = AutoModelForImageTextToText.from_pretrained(
             cfg.model, revision=cfg.revision, **kwargs
         )
-        if not cfg.load_in_4bit:
+        if self._device_map is None:
             self.model.to(self.device)
         self.model.eval()
         self._dtype = dtype
@@ -97,6 +122,8 @@ class TransformersVLM:
             "device": self.device,
             "dtype": str(self._dtype).replace("torch.", ""),
             "load_in_4bit": self.cfg.load_in_4bit,
+            "device_map": self._device_map if isinstance(self._device_map, str) else None,
+            "n_devices": len(set(getattr(self.model, "hf_device_map", {"": 0}).values())),
             **model_size(self.model),
         }
 

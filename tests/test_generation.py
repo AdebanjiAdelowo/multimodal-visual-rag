@@ -101,3 +101,20 @@ def test_report_compares_evidence_modes_of_one_generator(corpus, tmp_path):
     assert "`mock_closed_book` -> `mock_text_rag`" in md and "direct model vs text RAG" in md
     assert "'missing_evidence': 2" in md  # header describes the fullest design
     assert "image RAG" not in md  # comparisons need both systems to exist
+
+
+def test_device_map_splits_only_with_several_gpus():
+    import pytest
+
+    from mmrag.generate.vlm import resolve_device_map
+
+    assert resolve_device_map(None, "cuda", 2, False) is None
+    assert resolve_device_map(None, "cuda", 1, True) == {"": 0}
+    assert resolve_device_map("balanced", "cuda", 2, False) == "balanced"
+    assert resolve_device_map("balanced", "cuda", 2, True) == "balanced"
+    # One GPU, or no CUDA: the request is ignored and placement is unchanged.
+    assert resolve_device_map("balanced", "cuda", 1, False) is None
+    assert resolve_device_map("balanced", "cuda", 1, True) == {"": 0}
+    assert resolve_device_map("balanced", "mps", 0, False) is None
+    with pytest.raises(ValueError):
+        resolve_device_map("everywhere", "cuda", 2, False)

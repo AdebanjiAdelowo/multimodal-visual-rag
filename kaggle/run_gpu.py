@@ -20,7 +20,7 @@ default), never under results/, so unpacking the archive over the repository
 cannot overwrite results measured on another machine.
 
 Environment overrides (all optional):
-  MMRAG_STAGES      comma-separated subset of: data,retrieval,captions,generation,ablations
+  MMRAG_STAGES      comma-separated subset of stages (see ALL_STAGES)
   MMRAG_GENERATORS  comma-separated subset of: smolvlm_500m,qwen3vl_2b,qwen3vl_4b,qwen3vl_8b_4bit
   MMRAG_N_QUERIES   answerable questions per generator (default 60; 0 = all 215)
   MMRAG_N_OOD       out-of-domain questions (default 30)
@@ -51,6 +51,16 @@ ALL_GENERATORS = ["smolvlm_500m", "qwen3vl_2b", "qwen3vl_4b"]
 GENERATORS = [
     g for g in os.environ.get("MMRAG_GENERATORS", ",".join(ALL_GENERATORS)).split(",") if g
 ]
+MODEL_WEIGHTS_GB = {
+    "clip_vit_b32": 0.6,
+    "siglip2": 1.4,
+    "colsmol": 0.5,
+    "colqwen2": 8.3,
+    "smolvlm_500m": 1.0,
+    "qwen3vl_2b": 4.0,
+    "qwen3vl_4b": 8.3,
+    "qwen3vl_8b_4bit": 16.3,
+}
 TAG = os.environ.get("MMRAG_TAG", "t4")
 BUDGET_S = float(os.environ.get("MMRAG_BUDGET_HOURS", "10.5")) * 3600
 T_START = time.time()
@@ -58,6 +68,100 @@ T_START = time.time()
 # outside /kaggle/working, so page images and page text never enter the notebook output.
 SCRATCH = Path(os.environ.get("MMRAG_SCRATCH", "/kaggle/temp"))
 RESULTS, RUNS = f"results_{TAG}", f"artifacts/runs_{TAG}"
+RESOURCE_PREFLIGHT: dict = {}
+
+
+def selected_models() -> set[str]:
+    """Model families the selected stages may download."""
+    models: set[str] = set()
+    if "retrieval" in STAGES:
+        models.update({"clip_vit_b32", "siglip2", "colsmol", "colqwen2"})
+    if "captions" in STAGES:
+        models.update({"smolvlm_500m", "qwen3vl_4b"})
+    if "generation" in STAGES:
+        models.update(GENERATORS)
+    if "ablations" in STAGES:
+        models.add("qwen3vl_4b")
+    if "generation_8b" in STAGES:
+        models.add("qwen3vl_8b_4bit")
+    return models
+
+
+def expected_scratch_gb() -> float:
+    """Approximate benchmark and model downloads plus a 2 GB working margin."""
+    models = selected_models()
+    data_gb = 0.5 if "data" in STAGES else 0.0
+    weights_gb = sum(MODEL_WEIGHTS_GB[name] for name in models)
+    return round(data_gb + weights_gb + 2.0, 1)
+
+
+def runtime_preflight() -> dict:
+    """Check scratch space and one T4's free VRAM before data/model downloads."""
+    if not STAGES or STAGES[0] != "data":
+        raise SystemExit("Each new Kaggle session must include the data stage first.")
+
+    scratch_usage = shutil.disk_usage(SCRATCH)
+    working_usage = shutil.disk_usage(WORK)
+    scratch_free_gb = scratch_usage.free / (1024**3)
+    working_free_gb = working_usage.free / (1024**3)
+    required_scratch_gb = expected_scratch_gb()
+    print(
+        f"resource preflight: scratch free {scratch_free_gb:.1f} GB; "
+        f"estimated need {required_scratch_gb:.1f} GB; "
+        f"working free {working_free_gb:.1f} GB",
+        flush=True,
+    )
+    if scratch_free_gb < required_scratch_gb:
+        raise SystemExit(
+            "Insufficient scratch disk for the selected stages; no data or models were downloaded."
+        )
+    if working_free_gb < 1.0:
+        raise SystemExit("Insufficient /kaggle/working space for the result archive.")
+
+    gpu_lines = subprocess.run(
+        [
+            "nvidia-smi",
+            "--query-gpu=name,memory.total,memory.free",
+            "--format=csv,noheader,nounits",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if gpu_lines.returncode != 0:
+        raise SystemExit("Could not query CUDA GPU memory; no data or models were downloaded.")
+    gpu_lines = gpu_lines.stdout.splitlines()
+    if not gpu_lines:
+        raise SystemExit("No CUDA GPU was detected; no data or models were downloaded.")
+    stats = []
+    for line in gpu_lines:
+        name, total_mib, free_mib = [part.strip() for part in line.split(",")]
+        stats.append(
+            {"name": name, "memory_total_mib": int(total_mib), "memory_free_mib": int(free_mib)}
+        )
+    models = selected_models()
+    if {"qwen3vl_4b", "colqwen2"} & models:
+        min_free_mib = 12 * 1024
+    elif "qwen3vl_8b_4bit" in models:
+        min_free_mib = 9 * 1024
+    else:
+        min_free_mib = 6 * 1024
+    enough_gpu_memory = any(
+        gpu["memory_total_mib"] >= 14 * 1024 and gpu["memory_free_mib"] >= min_free_mib
+        for gpu in stats
+    )
+    if not enough_gpu_memory:
+        raise SystemExit(
+            "No GPU has enough memory for the selected models; no data or models were downloaded."
+        )
+    print("GPU preflight: " + "; ".join(gpu_lines), flush=True)
+    return {
+        "scratch_free_gb": round(scratch_free_gb, 2),
+        "working_free_gb": round(working_free_gb, 2),
+        "estimated_scratch_need_gb": required_scratch_gb,
+        "gpus": stats,
+    }
+
 
 CORPUS = "data/processed/vidore_v3_computer_science"
 RET = "configs/retrieval"
@@ -237,6 +341,7 @@ def source_commit(src: Path) -> str:
 
 
 def main() -> None:
+    global RESOURCE_PREFLIGHT
     SCRATCH.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("HF_HOME", str(SCRATCH / "hf"))
     src = find_source()
@@ -245,17 +350,17 @@ def main() -> None:
     repo = SCRATCH / "multimodal-visual-rag"
     if not repo.exists():
         shutil.copytree(src, repo)  # /kaggle/input is read-only
+    resources = runtime_preflight()
+    RESOURCE_PREFLIGHT = resources
+    gpu_info = [
+        f"{gpu['name']}, {gpu['memory_total_mib']} MiB total, {gpu['memory_free_mib']} MiB free"
+        for gpu in resources["gpus"]
+    ]
     subprocess.run(["apt-get", "update", "-qq"], check=False, capture_output=True)
     sh(["apt-get", "install", "-y", "-qq", "tesseract-ocr"])
     # The hosted Python may be newer than the range the package declares.
     sh([sys.executable, "-m", "pip", "install", "-q", "--ignore-requires-python",
         "-e", ".[models,late,quant]"], cwd=repo)  # fmt: skip
-    gpu_info = subprocess.run(
-        ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
-        capture_output=True,
-        text=True,
-    ).stdout.splitlines()
-    print("\n".join(gpu_info), flush=True)
 
     log = []
     archive = ""
@@ -372,6 +477,7 @@ def write_archive(repo: Path, log: list[dict], commit: str, gpu_info: list[str])
         "tag": TAG,
         "source_commit": commit,
         "gpus": gpu_info,
+        "resource_preflight": RESOURCE_PREFLIGHT,
         "elapsed_hours": round((time.time() - T_START) / 3600, 2),
         "stages": log,
         "n_queries": N_QUERIES,

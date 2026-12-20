@@ -45,6 +45,13 @@ def test_results_never_land_in_the_local_results_tree(monkeypatch):
     assert len(systems) == 4 and all("qwen3vl_4b" in a for a in systems)
 
 
+def test_preflight_scratch_estimates_for_closeout_sessions(monkeypatch):
+    runner = load_runner(monkeypatch, MMRAG_STAGES="data,generation,ablations")
+    assert runner.expected_scratch_gb() == 15.8
+    runner = load_runner(monkeypatch, MMRAG_STAGES="data,generation_8b")
+    assert runner.expected_scratch_gb() == 18.8
+
+
 def test_dry_run_writes_verifiable_archive_and_respects_budget(monkeypatch, tmp_path):
     """Run the whole control flow with every external command replaced by a stub."""
     import hashlib
@@ -65,6 +72,10 @@ def test_dry_run_writes_verifiable_archive_and_respects_budget(monkeypatch, tmp_
         MMRAG_GENERATORS="smolvlm_500m,qwen3vl_2b",
     )
     (tmp_path / "working").mkdir()
+    # Report ample disk so the result does not depend on the test machine's free space.
+    monkeypatch.setattr(
+        runner.shutil, "disk_usage", lambda _path: types.SimpleNamespace(free=100 * 1024**3)
+    )
     repo = tmp_path / "temp" / "multimodal-visual-rag"
     calls = []
 
@@ -79,9 +90,12 @@ def test_dry_run_writes_verifiable_archive_and_respects_budget(monkeypatch, tmp_
             runner.T_START -= 99 * 3600  # the first generator exhausts the time budget
 
     monkeypatch.setattr(runner, "sh", fake_sh)
-    monkeypatch.setattr(
-        runner.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout="pkg==1.0\n")
-    )
+
+    def fake_run(args, **kwargs):
+        output = "Tesla T4, 15360, 15000\n" if args[0] == "nvidia-smi" else "pkg==1.0\n"
+        return types.SimpleNamespace(stdout=output, returncode=0)
+
+    monkeypatch.setattr(runner.subprocess, "run", fake_run)
     runner.main()
 
     assert not any(c[:2] == ["mmrag", "eval-generation"] and "qwen3vl_2b" in str(c) for c in calls)
@@ -127,7 +141,7 @@ def test_caption_evaluation_runs_after_budget(monkeypatch, tmp_path):
         MMRAG_SOURCE=str(tmp_path / "input"),
         MMRAG_WORK=str(tmp_path / "working"),
         MMRAG_SCRATCH=str(tmp_path / "temp"),
-        MMRAG_STAGES="captions,generation",
+        MMRAG_STAGES="data,captions,generation",
         MMRAG_GENERATORS="smolvlm_500m",
         MMRAG_BUDGET_HOURS="1",
     )
@@ -150,9 +164,12 @@ def test_caption_evaluation_runs_after_budget(monkeypatch, tmp_path):
             raise runner.subprocess.CalledProcessError(1, cmd)  # captions must survive this
 
     monkeypatch.setattr(runner, "sh", fake_sh)
-    monkeypatch.setattr(
-        runner.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout="pkg==1.0\n")
-    )
+
+    def fake_run(args, **kwargs):
+        output = "Tesla T4, 15360, 15000\n" if args[0] == "nvidia-smi" else "pkg==1.0\n"
+        return types.SimpleNamespace(stdout=output, returncode=0)
+
+    monkeypatch.setattr(runner.subprocess, "run", fake_run)
     runner.main()
 
     assert runner.COMMANDS["captions"][-1] in calls
